@@ -83,38 +83,56 @@ def new_event():
 
 @app.route("/event/<eid>", methods=["POST", "GET"])
 def event(eid):
-    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-        if request.method == "GET":
+    user = session.get('user')
+    if user:
+        
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             event = db.find_event(eid, conn)
+            
+            if request.method == "GET":
+                if event:
+                    comments = db.find_comments(eid, conn) or []
+                    event["event_type"] = [
+                        tag.strip().capitalize()
+                        for tag in (event["event_type"] or "").split(",")
+                    ]
+                    return render_template("event.html", event=event, comments=comments)
+                return redirect(url_for("main"))
 
-            if event:
-                comments = db.find_comments(eid, conn) or []
-                event["event_type"] = [
-                    tag.strip().capitalize()
-                    for tag in (event["event_type"] or "").split(",")
-                ]
-                return render_template("event.html", event=event, comments=comments)
-            return redirect(url_for("main"))
+            if event['uid'] == session['user']['uid']:
+                db.update_event(eid, request.form, conn)
+                return redirect(url_for("event", eid=eid))
+            # Cannot edit event that user did not create
+            return redirect(url_for("event", eid=eid))
+    return redirect(url_for("login"))
 
-        db.update_event(eid, request.form, conn)
-        return redirect(url_for("event", eid=eid))
 
 
 # user function
 @app.route("/user/<uid>", methods=["POST", "GET"])
 def user(uid):
-    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-        # parametrize, query from user table, maybe INNER JOIN RSVP table?
-        # in main.html url_for user pass cookie UID as arg "My Profile"
-        # look at shopping cart ex for cookie demonstration
-        if request.method == "GET":
-            user = db.find_user(uid, conn)
-            if user:
-                return render_template("user.html", user=user)
-            return redirect(url_for("main"))
-        user = request.form
-        session["user"] = db.update_user(uid, user, conn)
-        return redirect(url_for("user", uid=uid))
+   
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            # parametrize, query from user table, maybe INNER JOIN RSVP table?
+            # in main.html url_for user pass cookie UID as arg "My Profile"
+            # look at shopping cart ex for cookie demonstration
+            if request.method == "GET":
+                user = db.find_user(uid, conn)
+                if user:
+                    return render_template("user.html", user=user)
+                return redirect(url_for("main"))
+            
+            if uid == session['user']['uid']:
+                user = request.form
+                session["user"] = db.update_user(uid, user, conn)
+                return redirect(url_for("user", uid=uid))
+            # Cannot edit user that user did not create
+            return redirect(url_for("user", uid=uid))
+    return redirect(url_for("login"))
+
+    
 
 
 # search function
