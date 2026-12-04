@@ -164,9 +164,74 @@ def search():
         # Multiple matches found: render the main page passing the filtered events
         return render_template("main.html", events=events)
 
+@app.route("/rsvp", methods = ["POST", "GET"])
+def rsvp():
+    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
 
-# creating endpoints for new comment and new response, which will update respective data
-# bases and redirect to event.html
+        with conn.cursor(pymysql.cursors.DictCursor) as curs:
+
+            sql = '''
+                SELECT event.*, rsvp.status
+                FROM event
+                JOIN rsvp ON event.eid = rsvp.eid
+                WHERE rsvp.uid = %s
+                ORDER BY rsvp.status, event.date
+            '''
+
+            curs.execute(sql, [session['user']['uid']])
+            events = curs.fetchall()
+
+            return render_template('rsvp.html', events=events)
+
+@app.route('/rsvp/<eid>/', methods=['POST'])
+def rsvp_event(eid):
+    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+        with conn.cursor(pymysql.cursors.DictCursor) as curs:
+
+            uid = session['user']['uid']
+
+            event = db.find_event(eid, conn)
+
+            if event is None:
+                return redirect(url_for('main'))
+
+            if event['uid'] == uid:
+                return redirect(url_for('event'))
+
+            rsvps = db.find_rsvps(uid, conn)
+
+            already_rsvped = False
+
+            for rsvp in rsvps:
+                if rsvp['eid'] == int(eid):
+                    already_rsvped = True
+                    break
+
+            value = request.form.get('status')
+
+            options = {"yes", "no", "maybe"}
+
+            if value not in options:
+                return redirect(url_for('event', eid=eid))
+            
+            with conn.cursor() as curs:
+
+                if already_rsvped:
+                    curs.execute('''
+                        UPDATE rsvp
+                        SET status = %s
+                        WHERE uid = %s AND eid = %s
+                    ''', [value, uid, eid])
+
+                else:
+                    curs.execute('''
+                        INSERT INTO rsvp (uid, eid, status)
+                        VALUES (%s, %s, %s)
+                    ''', [uid, eid, value])
+
+                conn.commit()
+                return redirect(url_for('rsvp'))
+
 
 if __name__ == "__main__":
     import os

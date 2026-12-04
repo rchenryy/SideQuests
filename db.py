@@ -164,6 +164,35 @@ def find_responses(cid, conn):
         responses = curs.fetchall()
         return responses
 
+def find_rsvps(uid, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+            curs.execute(
+                """SELECT uid, eid, status
+                    FROM rsvp
+                    WHERE uid = %s;""",
+                [uid],
+            )
+            rsvps = curs.fetchall()
+            return rsvps
+
+def update_rsvp(uid, rsvp, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """UPDATE rsvp 
+                SET eid = %s,
+                    status = %s,
+                WHERE uid = %s;""",
+            [rsvp["eid"], rsvp["status"], uid]
+        )
+        conn.commit()
+        curs.execute(
+            """SELECT uid, eid, status
+                FROM rsvp
+                WHERE uid = %s;""",
+            [uid]
+        )
+    rsvps = curs.fetchone()
+    return rsvps
 
 def update_user(uid, user, conn):
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
