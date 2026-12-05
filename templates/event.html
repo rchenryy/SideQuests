@@ -139,6 +139,23 @@
         {% endif %}
     </div>
 
+    {% if event.uid != session['user']['uid'] %}
+        <form method="POST" action="{{ url_for('rsvp_event', eid=event.eid) }}">
+
+            <label for = "yes">Yes</label>
+            <input type = "radio" value = "yes" name = 'status' required>
+
+            <label for = "no">No</label>
+            <input type = "radio"  value = "no" name = 'status' >
+
+            <label for = "maybe">Maybe</label>
+            <input type = "radio"  value = "maybe" name = 'status' >
+
+            <button type="submit">RSVP to Event</button>
+        </form>
+    {% else %}
+        <p>You created this event!</p>
+    {% endif %}
 
     
     {% if event.uid == session['user']['uid'] %}

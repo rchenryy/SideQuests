@@ -39,7 +39,11 @@
 
 
   </form>
-
+{% if session.get('user') %}
+    <a href="{{ url_for('rsvp', uid=session['user']['uid']) }}">
+        My RSVPs
+    </a>
+{% endif %}
   <a class="btn" href="{{url_for('user', uid=session['user']['uid'])}}">My profile</a>
 </header>
 
