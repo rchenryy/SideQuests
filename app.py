@@ -1,8 +1,10 @@
-from flask import Flask, url_for, request, render_template, redirect, session
+from flask import Flask, url_for, request, render_template, redirect, session, flash, send_from_directory
 import db
 import pymysql
 from pwd_context import verify_password
 import sys, os, random
+import magic
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
@@ -14,6 +16,21 @@ app.secret_key = "".join(
         for i in range(20)
     ]
 )
+
+#Error handling for bad requests 
+app.config['TRAP_BAD_REQUEST_ERRORS'] = True
+
+# File uploads directory on team server
+app.config['UPLOADS'] = '/students/squest/uploads/'
+app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024 # max file size of 5MB
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+ALLOWED_MIME_TYPES = {'image/png', 'image/jpeg', 'image/gif'}
+
+# helper function to check if the uploaded file is in the allowed extensions
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
 
 
 @app.route("/", methods=["POST", "GET"])
@@ -69,6 +86,53 @@ def new_user():
         message = "Username already taken, please change"
         return render_template("new_user.html", user=user, message=message)
 
+#helper function to upload files to the server if a user chooses to upload a file when creating a new event
+def upload_file(eid, conn):
+    if 'attachment' not in request.files:
+           # return none and proceed normally with the upload process
+            return None
+
+    try:
+        attachment = request.files['attachment']
+        filename = attachment.filename
+
+        if filename == '':
+            return None
+
+        #Check the extension of file
+        if not allowed_file(filename):
+            flash('Invalid file extension. Allowed extensions are: png, jpg, jpeg, gif.')
+            return render_template("new_event.html")
+
+        # Sanitize the filename
+        ext = filename.split('.')[-1]
+        sanitized_filename = secure_filename(f"{eid}.{ext}")
+
+        # Inspect the file content
+        header_bytes = attachment.read(2048)
+        mime_type = magic.from_buffer(header_bytes, mime=True)
+        attachment.seek(0)  # Reset file pointer to the beginning after reading
+
+        if mime_type not in ALLOWED_MIME_TYPES:
+            flash('Invalid file type. Allowed types are: image/png, image/jpeg, image/gif.')
+            return render_template("new_event.html")
+
+        # Save the file in the directory
+        pathname = os.path.join(app.config['UPLOADS'], sanitized_filename)
+        attachment.save(pathname)
+        os.chmod(pathname, 0o644) 
+
+        # Insert the filename into the database
+        db.insert_picfile(eid, sanitized_filename, conn)
+        flash('File uploaded successfully!')
+        return None # to show successful upload and proceed with the rest of the event creation   
+    except Exception as e:
+        print(f"Error uploading file: {e}")
+        flash('An error occurred while uploading the file.')
+        return render_template("new_event.html")
+
+
+
 
 @app.route("/new-event", methods=["POST", "GET"])
 def new_event():
@@ -78,7 +142,22 @@ def new_event():
 
         event = request.form
         eid = db.insert_event(event, session["user"]["uid"], conn)
+
+        #calling the upload file functioon to handle the file upload if a file is attached
+        upload_result = upload_file(eid, conn)
+        if upload_result is not None:
+            return upload_result #flashes the error message and redirects to the event form if there was an error
         return redirect(url_for("event", eid=eid))
+
+#helper function to get the attached file from the database 
+@app.route("/pic/<eid>")
+def pic(eid):
+    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+        picfile = db.get_picfile(eid, conn)
+        if picfile is not None:
+            filename = picfile["filename"]
+            return send_from_directory(app.config["UPLOADS"], filename)
+    return "No attachment found for this event.", 404
 
 
 @app.route("/event/<eid>", methods=["POST", "GET"])
@@ -96,11 +175,17 @@ def event(eid):
                         tag.strip().capitalize()
                         for tag in (event["event_type"] or "").split(",")
                     ]
-                    return render_template("event.html", event=event, comments=comments)
+                    picfile = db.get_picfile(eid, conn)
+                    if picfile is not None:
+                        filename = picfile["filename"]
+                    return render_template("event.html", event=event, comments=comments, filename=filename)
                 return redirect(url_for("main"))
 
             if event['uid'] == session['user']['uid']:
                 db.update_event(eid, request.form, conn)
+                upload_err = upload_file(eid, conn)
+                if upload_err is not None:
+                    return upload_err
                 return redirect(url_for("event", eid=eid))
             # Cannot edit event that user did not create
             return redirect(url_for("event", eid=eid))

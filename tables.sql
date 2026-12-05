@@ -1,5 +1,6 @@
 use squest_db;
 
+DROP TABLE IF EXISTS picfile;
 DROP TABLE IF EXISTS rsvp;
 DROP TABLE IF EXISTS response;
 DROP TABLE IF EXISTS comment;
@@ -55,4 +56,11 @@ CREATE TABLE rsvp(
     status enum ('yes', 'no', 'maybe') NOT NULL,
 
     PRIMARY KEY (uid, eid)
+);
+
+CREATE TABLE picfile (
+    eid int primary key,
+    filename varchar(50),
+    foreign key (eid) references `event`(eid)
+        on delete cascade on update cascade
 );

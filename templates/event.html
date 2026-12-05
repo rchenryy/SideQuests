@@ -112,9 +112,7 @@
 
         {% if event and event.attachment %}
             <p>Current attachment:</p>
-            <a href="{{ url_for('static', filename=event.attachment) }}">
-                View current attachment
-            </a>
+            <img src="{{ url_for('pic', eid=event.eid) }}" alt="{{ event.event_name}}">
         {% endif %}
         
         <br>
@@ -135,7 +133,12 @@
         <p><strong>Price:</strong> {{ '$' ~ event.price  }}</p>
         <p><strong>Description:</strong> {{ event.description }}</p>
         <p><strong>Event Tag(s):</strong> {{event.event_type}}</p>
+
+        {% if filename %}
+            <img src="{{ url_for('pic', eid=event.eid) }}" alt="{{ event.event_name}}">
+        {% endif %}
     </div>
+
 
     
     {% if event.uid == session['user']['uid'] %}

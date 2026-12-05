@@ -189,7 +189,6 @@ def update_user(uid, user, conn):
 def update_event(eid, event, conn):
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         price = event.get("price", 0) or 0
-        attachment = event.get("attachment")
         event_type = ",".join(event.getlist("event_type"))
         curs.execute(
             """UPDATE event 
@@ -199,8 +198,7 @@ def update_event(eid, event, conn):
                     date = %s,
                     meeting_point = %s,
                     description = %s,
-                    price = %s,
-                    attachment = %s
+                    price = %s
                 WHERE eid = %s""",
             [
                 event["event_name"],
@@ -210,7 +208,6 @@ def update_event(eid, event, conn):
                 event["meeting_point"],
                 event["description"],
                 price,
-                attachment,
                 eid,
             ],
         )
@@ -242,3 +239,28 @@ def month_events(conn):
         )
         events = curs.fetchall()
         return events
+
+def insert_picfile(eid, filename, conn):
+    """Use eid and filename to insert into picfile table"""
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """INSERT INTO picfile(eid, filename)
+               VALUES (%s, %s)
+               ON DUPLICATE KEY UPDATE filename = %s;""",
+            [eid, filename, filename],
+        )
+        conn.commit()
+
+def get_picfile(eid, conn):
+    """Use eid to retrieve the filename from picfile table"""
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """SELECT filename
+               FROM picfile
+               WHERE eid = %s;""",
+            [eid],
+        )
+        picfile = curs.fetchone()
+        if picfile is None:
+            return None
+        return picfile
