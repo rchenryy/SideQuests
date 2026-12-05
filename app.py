@@ -176,6 +176,7 @@ def event(eid):
                         for tag in (event["event_type"] or "").split(",")
                     ]
                     picfile = db.get_picfile(eid, conn)
+                    filename = None # just in case there is no file attached to the event to avoid a NameError
                     if picfile is not None:
                         filename = picfile["filename"]
                     return render_template("event.html", event=event, comments=comments, filename=filename)
