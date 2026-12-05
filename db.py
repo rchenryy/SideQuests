@@ -66,28 +66,32 @@ def insert_event(event, uid, conn):
         return eid
 
 
-def insert_comment(comment, conn):
+def insert_comment(uid, eid, comment, conn):
     """Use comment dict to insert a comment into the comment table, return cid and
     redirect to event.html"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
-            """INSERT INTO comment(uid, eid, response)
-               VALUES (%s, %s, %s, %s)""",
-            [comment["uid"], comment["eid"], comment["comment"]],
+            """INSERT INTO comment(uid, eid, comment)
+               VALUES (%s, %s, %s)""",
+            [uid, eid, comment],
         )
         conn.commit()
+        cid = curs.lastrowid
+        return cid
 
 
-def insert_response(response, conn):
+def insert_response(uid, eid, cid, response, conn):
     """Use response dict to insert a response into the response table, return rid and
     redirect to event.html"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """INSERT INTO response(uid, eid, cid, response)
                VALUES (%s, %s, %s, %s)""",
-            [response["uid"], response["eid"], response["cid"], response["response"]],
+            [uid, eid, cid, response],
         )
         conn.commit()
+        rid = curs.lastrowid
+        return rid
 
 
 def insert_rsvp(rsvp, conn):
@@ -138,11 +142,35 @@ def find_event(eid, conn):
         event = curs.fetchone()
         return event
 
+def find_comment(cid, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """SELECT cid, uid
+            FROM comment
+            WHERE cid = %s
+            """,
+            [cid],
+        )
+        comment = curs.fetchone()
+        return comment
+
+def find_response(rid, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """SELECT rid, uid
+            FROM response
+            WHERE rid = %s
+            """,
+            [rid],
+        )
+        comment = curs.fetchone()
+        return comment
+
 
 def find_comments(eid, conn):
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
-            """SELECT cid, name, comment
+            """SELECT uid, cid, name, comment
                 FROM comment
                 INNER JOIN user USING (uid)
                 WHERE eid = %s;""",
@@ -155,7 +183,7 @@ def find_comments(eid, conn):
 def find_responses(cid, conn):
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
-            """SELECT name, response
+            """SELECT name, response, uid, rid
                 FROM response
                 INNER JOIN user USING (uid)
                 WHERE cid = %s;""",
@@ -243,7 +271,48 @@ def update_event(eid, event, conn):
     conn.commit()
     return
 
+def update_comment(cid, response, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """UPDATE comment 
+                SET comment = %s
+                WHERE cid = %s;""",
+            [response, cid],
+        )
+        conn.commit()
+        return
+    
+def update_response(rid, response, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """UPDATE response 
+                SET response = %s
+                WHERE rid = %s;""",
+            [response, rid],
+        )
+        conn.commit()
+        return
 
+def delete_comment(cid, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """DELETE FROM comment 
+                WHERE cid = %s;""",
+            [cid],
+        )
+        conn.commit()
+        return
+    
+def delete_response(rid, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """DELETE FROM response 
+                WHERE rid = %s;""",
+            [rid],
+        )
+        conn.commit()
+        return
+    
 def search_events(pattern, conn):
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(

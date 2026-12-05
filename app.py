@@ -1,4 +1,4 @@
-from flask import Flask, url_for, request, render_template, redirect, session, flash, send_from_directory
+from flask import Flask, url_for, request, render_template, redirect, session, flash, send_from_directory, jsonify
 import db
 import pymysql
 from pwd_context import verify_password
@@ -159,6 +159,11 @@ def pic(eid):
             return send_from_directory(app.config["UPLOADS"], filename)
     return "No attachment found for this event.", 404
 
+def add_responses(comments, conn):
+    for comment in comments:
+        responses = db.find_responses(comment['cid'], conn)
+        comment['responses'] = responses
+    return comments
 
 @app.route("/event/<eid>", methods=["POST", "GET"])
 def event(eid):
@@ -179,20 +184,77 @@ def event(eid):
                     filename = None # just in case there is no file attached to the event to avoid a NameError
                     if picfile is not None:
                         filename = picfile["filename"]
+                    comments = add_responses(comments, conn)
                     return render_template("event.html", event=event, comments=comments, filename=filename)
                 return redirect(url_for("main"))
 
-            if event['uid'] == session['user']['uid']:
+            # Post update to event
+            if event['uid'] == user['uid']:
                 db.update_event(eid, request.form, conn)
                 upload_err = upload_file(eid, conn)
                 if upload_err is not None:
                     return upload_err
                 return redirect(url_for("event", eid=eid))
+            
             # Cannot edit event that user did not create
             return redirect(url_for("event", eid=eid))
+        
     return redirect(url_for("login"))
 
+@app.route("/comment/<cid>", methods=["PUT", "DELETE"])
+def comment(cid):
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            comment = db.find_comment(cid, conn)
+            if comment['uid'] == user['uid']:
+                if request.method == "PUT":
+                    comment = request.form['comment']
+                    db.update_comment(cid, comment, conn)
+                    return jsonify({"success": True})
+                elif request.method == "DELETE":
+                    db.delete_comment(cid, conn)
+                    return jsonify({"success": True})
+            return redirect(url_for("event", eid=comment['eid']))
+    return redirect(url_for("login"))
+    
+@app.route("/comments", methods=["POST"])
+def comments():
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            comment = request.form
+            cid = db.insert_comment(user['uid'], comment['eid'], comment['comment'], conn)
+            return jsonify({"success": True, "cid": cid,}), 201
+    return redirect(url_for("login"))
 
+@app.route("/response/<rid>", methods=["PUT", "DELETE"])
+def response(rid):
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            response = db.find_response(rid, conn)
+            if response['uid'] == user['uid']:
+                if request.method == "PUT":
+                    new_response = request.form['response']
+                    db.update_response(rid, new_response, conn)
+                    return jsonify({"success": True})
+                elif request.method == "DELETE":
+                    db.delete_response(rid, conn)
+                    return jsonify({"success": True})
+            return redirect(url_for("event", eid=response['eid']))
+    return redirect(url_for("login"))
+    
+@app.route("/responses", methods=["POST"])
+def responses():
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            response = request.form
+            rid = db.insert_response(user['uid'], response['eid'], response['cid'], response['response'], conn)
+            return jsonify({"success": True, "rid": rid,}), 201
+    else:
+        return redirect(url_for("login"))
 
 # user function
 @app.route("/user/<uid>", methods=["POST", "GET"])

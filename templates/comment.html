@@ -1,0 +1,49 @@
+
+<!-- Add comment -->
+<section id="comments">
+    <h3>Comments</h3>
+
+    <form id="comment-form">
+        <input type="hidden" name="eid" value="{{ event.eid }}">
+        <textarea name="comment" placeholder="Write a comment..." required></textarea>
+        <button type="submit">Post Comment</button>
+    </form>
+
+    <div id="comment-list" 
+         data-user-id="{{session['user']['uid'] if session.get('user') else '' }}"
+         data-user-name="{{ session['user']['name'] if session.get('user') else '' }}">
+        {% for comment in comments %}
+        <article class="comment" data-cid="{{ comment.cid }}" data-user-id="{{ comment.uid }}">
+            <p class="comment-name">{{ comment.name }}</p>
+            <p class="comment-text">{{ comment.comment }}</p>
+            
+            <button class="toggle-response-form">Respond</button>
+            {% if comment.responses %}
+            <button class="toggle-responses">Show Responses</button>
+            {% endif %}
+
+            <!-- Hidden response form -->
+            <form class="response-form" hidden>
+                <input type="hidden" name="eid" value="{{ event.eid }}">
+                <input type="hidden" name="cid" value="{{ comment.cid }}">
+
+                <textarea name="response" placeholder="Write a response..." required></textarea>
+                <button type="submit">Post Response</button>
+            </form>
+
+            <!-- Hidden responses -->
+            <div class="responses" hidden>
+                {% for response in comment.responses %}
+                <div class="response" data-rid="{{ response.rid }}"  data-user-id="{{ response.uid }}">
+                    <p class="response-name">{{ response.name }}</p>
+                    <p class="response-text">{{ response.response }}</p>
+
+                </div>
+                {% endfor %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='event.js') }}"></script>
