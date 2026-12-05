@@ -77,6 +77,11 @@
     </a>
     <br>
     <br>    
+    <a href="{{ url_for('user', uid=session['user']['uid'], delete='true')}}">
+      Delete Profile
+    </a>
+    <br>
+    <br> 
     <a href="{{ url_for('login')}}">
       Logout
     </a>

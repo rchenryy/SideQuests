@@ -362,3 +362,23 @@ def get_picfile(eid, conn):
         if picfile is None:
             return None
         return picfile
+
+def delete_event(eid, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """DELETE FROM event 
+                WHERE eid = %s""",
+            [eid]
+        )
+    conn.commit()
+    return
+
+def delete_user(uid, conn):
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """DELETE FROM user 
+                WHERE uid = %s""",
+            [uid]
+        )
+    conn.commit()
+    return

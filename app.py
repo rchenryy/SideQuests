@@ -169,12 +169,17 @@ def add_responses(comments, conn):
 def event(eid):
     user = session.get('user')
     if user:
-        
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             event = db.find_event(eid, conn)
             
             if request.method == "GET":
                 if event:
+
+                    if request.args.get('delete') == 'true':
+                        if event['uid'] == user['uid']:
+                            db.delete_event(eid, conn)
+                            return redirect(url_for("main"))
+        
                     comments = db.find_comments(eid, conn) or []
                     event["event_type"] = [
                         tag.strip().capitalize()
@@ -186,17 +191,18 @@ def event(eid):
                         filename = picfile["filename"]
                     comments = add_responses(comments, conn)
                     return render_template("event.html", event=event, comments=comments, filename=filename)
+                
                 return redirect(url_for("main"))
 
             # Post update to event
             if event['uid'] == user['uid']:
+                # Cannot edit event that user did not create
                 db.update_event(eid, request.form, conn)
                 upload_err = upload_file(eid, conn)
                 if upload_err is not None:
                     return upload_err
                 return redirect(url_for("event", eid=eid))
-            
-            # Cannot edit event that user did not create
+
             return redirect(url_for("event", eid=eid))
         
     return redirect(url_for("login"))
@@ -261,23 +267,27 @@ def responses():
 def user(uid):
    
     user = session.get('user')
+
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             # parametrize, query from user table, maybe INNER JOIN RSVP table?
             # in main.html url_for user pass cookie UID as arg "My Profile"
             # look at shopping cart ex for cookie demonstration
-            if request.method == "GET":
-                user = db.find_user(uid, conn)
-                if user:
-                    return render_template("user.html", user=user)
-                return redirect(url_for("main"))
-            
-            if uid == session['user']['uid']:
-                user = request.form
-                session["user"] = db.update_user(uid, user, conn)
-                return redirect(url_for("user", uid=uid))
-            # Cannot edit user that user did not create
-            return redirect(url_for("user", uid=uid))
+            user = db.find_user(uid, conn)
+            if request.method == 'GET':
+                # Cannot edit user that user did not create
+                if int(uid) == session['user']['uid']:
+                    if request.args.get('delete') == 'true':
+                        db.delete_user(uid, conn)
+                        return redirect(url_for("login"))
+
+                return render_template("user.html", user=user)
+
+            elif request.method == 'POST':
+                if uid == session['user']['uid']:
+                    session["user"] = db.update_user(uid, user, conn)
+                    return redirect(url_for("user", uid=uid))
+                                
     return redirect(url_for("login"))
 
     
@@ -314,6 +324,10 @@ def search():
 
 @app.route("/rsvp", methods = ["POST", "GET"])
 def rsvp():
+    '''
+    Displays all of the events a user has rsvped to, sorted by
+    'yes', 'maybe', 'no'.
+    '''
     with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
 
         with conn.cursor(pymysql.cursors.DictCursor) as curs:
@@ -333,6 +347,9 @@ def rsvp():
 
 @app.route('/rsvp/<eid>/', methods=['POST'])
 def rsvp_event(eid):
+    '''
+    Allows users to RSVP to an event
+    '''
     with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
         with conn.cursor(pymysql.cursors.DictCursor) as curs:
 
