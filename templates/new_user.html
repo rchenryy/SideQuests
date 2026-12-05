@@ -55,5 +55,6 @@
   for (let i = y - 5; i <= y + 6; i++) sel.add(new Option(i, i));
   document.querySelector('[name=dob]').max = new Date().toISOString().split('T')[0];
         </script>
+        {% include 'flash_messages.html' %}
     </body>
 </html>
