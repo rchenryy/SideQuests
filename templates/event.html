@@ -166,37 +166,6 @@
     {% if event.uid == session['user']['uid'] %}
         <a href="{{ url_for('event', eid=event.eid, delete='true')}}">Delete Event</a>
     {% endif %}
-   
-
-    <!-- Comments Display -->
-    <h2>Comments</h2>
-    {% for comment in comments %}
-        <div class="comment-card">
-            <p><strong>{{ comment.name }}</strong> <span>{{ comment.timestamp }}</span></p>
-            <p>{{ comment.comment_text }}</p>
-            {% if comment.replies %}
-                {% for reply in comment.replies %}
-                    <div class="reply-card">
-                        <p><strong>{{ reply.username }}</strong> <span>{{ reply.timestamp }}</span></p>
-                        <p>{{ reply.comment_text }}</p>
-                    </div>
-                {% endfor %}
-            {% endif %}
-        </div>
-    {% else %}
-        <p>No comments yet. Be the first to comment!</p>
-    {% endfor %}
-
-    <!-- Comment Form -->
-    <div class="card">
-        <h3>Post a Comment</h3>
-
-        <form method="POST">
-            <label for="comment_text">{{session['user']['name']}}</label>
-            <textarea id="comment_text" name="comment_text" placeholder="Write your comment here..." required style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box;" rows="3"></textarea><br>
-            <button type="submit" style="padding: 8px 16px;">Post Comment</button>
-        </form>
-    </div> 
 
     {% endif %}
 
