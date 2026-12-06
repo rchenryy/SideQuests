@@ -339,29 +339,15 @@ def month_events(conn):
         return events
 
 def insert_picfile(eid, filename, conn):
-    """Use eid and filename to insert into picfile table"""
+    """Use eid to store the filename into the event table"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
-            """INSERT INTO picfile(eid, filename)
-               VALUES (%s, %s)
-               ON DUPLICATE KEY UPDATE filename = %s;""",
-            [eid, filename, filename],
+            """UPDATE event
+               SET attachment = %s
+               WHERE eid = %s;""",
+            [filename, eid]
         )
         conn.commit()
-
-def get_picfile(eid, conn):
-    """Use eid to retrieve the filename from picfile table"""
-    with conn.cursor(pymysql.cursors.DictCursor) as curs:
-        curs.execute(
-            """SELECT filename
-               FROM picfile
-               WHERE eid = %s;""",
-            [eid],
-        )
-        picfile = curs.fetchone()
-        if picfile is None:
-            return None
-        return picfile
 
 def delete_event(eid, conn):
     with conn.cursor(pymysql.cursors.DictCursor) as curs:

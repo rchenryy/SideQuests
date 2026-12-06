@@ -12,6 +12,7 @@
     </style>
 </head>
 <body>
+    {% include "flash_messages.html" %}
     <a href="{{ url_for('main') }}"> back to Main Page</a>
 
     <h1>{{ event.event_name }}</h1>
@@ -134,7 +135,7 @@
         <p><strong>Description:</strong> {{ event.description }}</p>
         <p><strong>Event Tag(s):</strong> {{event.event_type}}</p>
 
-        {% if filename %}
+        {% if event.attachment %}
             <img src="{{ url_for('pic', eid=event.eid) }}" alt="{{ event.event_name}}">
         {% endif %}
     </div>
@@ -200,7 +201,6 @@
     {% endif %}
 
     {% include "comment.html" %}
-    {% include "flash_messages.html" %}
     
 </body>
 </html>

@@ -105,7 +105,7 @@ def upload_file(eid, conn):
             return render_template("new_event.html")
 
         # Sanitize the filename
-        ext = filename.split('.')[-1]
+        ext = filename.split('.')[-1].lower()
         sanitized_filename = secure_filename(f"{eid}.{ext}")
 
         # Inspect the file content
@@ -119,6 +119,9 @@ def upload_file(eid, conn):
 
         # Save the file in the directory
         pathname = os.path.join(app.config['UPLOADS'], sanitized_filename)
+        #remove the file if it already exists to during uploading a new file for the same event
+        if os.path.exists(pathname):
+            os.remove(pathname)
         attachment.save(pathname)
         os.chmod(pathname, 0o644) 
 
@@ -149,15 +152,17 @@ def new_event():
             return upload_result #flashes the error message and redirects to the event form if there was an error
         return redirect(url_for("event", eid=eid))
 
-#helper function to get the attached file from the database 
-@app.route("/pic/<eid>")
+#helper function route to get the attached file from the database 
+@app.route("/pic/<int:eid>")
 def pic(eid):
-    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-        picfile = db.get_picfile(eid, conn)
-        if picfile is not None:
-            filename = picfile["filename"]
-            return send_from_directory(app.config["UPLOADS"], filename)
-    return "No attachment found for this event.", 404
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            event = db.find_event(eid, conn)
+            if event and event["attachment"]:
+                return send_from_directory(app.config["UPLOADS"], event["attachment"], max_age=0)
+        return "No attachment found for this event.", 404
+    return redirect(url_for("login"))
 
 def add_responses(comments, conn):
     for comment in comments:
@@ -185,10 +190,7 @@ def event(eid):
                         tag.strip().capitalize()
                         for tag in (event["event_type"] or "").split(",")
                     ]
-                    picfile = db.get_picfile(eid, conn)
-                    filename = None # just in case there is no file attached to the event to avoid a NameError
-                    if picfile is not None:
-                        filename = picfile["filename"]
+                    filename = event["attachment"]
                     comments = add_responses(comments, conn)
                     return render_template("event.html", event=event, comments=comments, filename=filename)
                 

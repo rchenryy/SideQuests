@@ -57,10 +57,3 @@ CREATE TABLE rsvp(
 
     PRIMARY KEY (uid, eid)
 );
-
-CREATE TABLE picfile (
-    eid int primary key,
-    filename varchar(50),
-    foreign key (eid) references `event`(eid)
-        on delete cascade on update cascade
-);

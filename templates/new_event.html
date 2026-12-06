@@ -6,6 +6,7 @@
 </head>
 
 <body>
+    {% include 'flash_messages.html' %}
     <a href="{{url_for('main')}}">back to main page</a>
     <h1>Create a new event</h1>
     <p>To create a new event, please fill out the form below:</p>
@@ -93,5 +94,4 @@
         <br>
         <input type = "submit" value = "Create new event!">
     </form>
-    {% include 'flash_messages.html' %}
 </body>

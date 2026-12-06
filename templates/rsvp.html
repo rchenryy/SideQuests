@@ -8,6 +8,7 @@
 </head>
 
 <body>
+    {% include 'flash_messages.html' %}
 
     <a href="{{ url_for('main') }}">Back to Main Page</a>
 
@@ -72,6 +73,5 @@
             <p>You haven't declined any events yet!</p>
         {% endif %}
     {% endfor %}
-    {% include 'flash_messages.html' %}
 </body>
 </html>

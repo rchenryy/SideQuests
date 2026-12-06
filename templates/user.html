@@ -10,6 +10,7 @@
 </style>
 </head>
 <body>
+  {% include 'flash_messages.html' %}
     <h1>you are in the user page !</h1>
     <a href="{{url_for('main')}}">main page</a>
   {% if request.args.get('edit') %}
@@ -95,5 +96,4 @@ const y = new Date().getFullYear();
 for (let i = y - 5; i <= y + 6; i++) sel.add(new Option(i, i));
 document.querySelector('[name=dob]').max = new Date().toISOString().split('T')[0];
 </script>
-{% include 'flash_messages.html' %}
 </body>

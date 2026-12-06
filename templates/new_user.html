@@ -10,6 +10,7 @@
     </head>
 
     <body>
+        {% include 'flash_messages.html' %}
         <a href="/">Back to login page</a>
         <form action="{{url_for('new_user')}}" method="post">
             <h1>Create your account</h1>
@@ -55,6 +56,5 @@
   for (let i = y - 5; i <= y + 6; i++) sel.add(new Option(i, i));
   document.querySelector('[name=dob]').max = new Date().toISOString().split('T')[0];
         </script>
-        {% include 'flash_messages.html' %}
     </body>
 </html>

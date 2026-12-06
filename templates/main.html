@@ -27,6 +27,7 @@
 </style>
 </head>
 <body>
+  {% include 'flash_messages.html' %}
 <header>
   <a class="btn" href="{{ url_for('new_event') }}">+ Add Event</a>
 
@@ -64,6 +65,5 @@
 
 
 </main>
-{% include 'flash_messages.html' %}
 </body>
 </html>
