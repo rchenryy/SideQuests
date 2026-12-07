@@ -2,23 +2,36 @@
 <html lang="en">
 <head>
  <title>Login</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     {% include 'flash_messages.html' %}
-    <br>
-    <br>
-    <form action="{{url_for('login')}}" method="post">
-        {% if message %}<div class="message"><p>{{message}}</p></div>{% endif %}
-        <label>Wellesley Username <input name="email" type="text" maxlength="5" required> </label>
-        <br>
-        <br>
+ 
+    <main class="form-container">
         
-        <label>Password <input name="password" type="text" maxlength="30" required> </label>
-        <br>
-        <br>  
-        <button type="submit">Login</button>
-    </form>
+        <h1>Welcome to SideQuests!</h1>
 
+        <form action="{{url_for('login')}}" method="post">
 
-    <a href="{{url_for('new_user')}}">new user form</a
+            {% if message %}
+                <div class="message">
+                    <p>{{message}}</p>
+                </div>
+            {% endif %}
+            
+            <label for = "email">Wellesley Username</label> 
+            <input name="email" type="text" maxlength="5" required> 
+            
+            <label for = "password">Password</label>
+            <input name="password" type="password" maxlength="30" required>
+  
+            <button type="submit">Login</button>
+        </form>
+
+        <p>
+            <a href="{{url_for('new_user')}}">Create an account</a>
+        </p>
+
+    </main>
 </body>
+</html>

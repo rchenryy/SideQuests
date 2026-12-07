@@ -1,97 +1,171 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Create New Event</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create New Event | SideQuests</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
     {% include 'flash_messages.html' %}
-    <a href="{{url_for('main')}}">back to main page</a>
-    <h1>Create a new event</h1>
-    <p>To create a new event, please fill out the form below:</p>
 
-    <h2>New Event</h2>
-    
-    <form method ="POST" action="{{url_for('new_event')}}" enctype="multipart/form-data">
+    <main class="new-event-page">
 
-        <p>Name</p>
-        <p>{{session['user']['name']}}</p>
-        <p>Email</p>
-        <p>{{session['user']['email']}}</p>
+        <nav class="new-event-nav">
+            <a href="{{ url_for('main') }}">← Back to Main Page</a>
+        </nav>
 
-        
-        <label for = "event_name">Event Title:</label>
-        <input type = "text" maxlength= "30" id = "event_name" name = "event_name" required>
-        <br>
-        <br>
+        <header class="new-event-heading">
+            <h1>Create a New Event</h1>
+            <p>Have something fun planned? Share it with the SideQuests community!</p>
+        </header>
 
-        <label for = "city">(Optional): Event Location (City):</label>
-        <input type = "text" maxlength= "30" id = "city" name = "city">
-        <br>
-        <br>
+        <section class="form-container form-wide new-event-container">
 
-        <label for = "date">Event Date and Time:</label>
-        <input type = "datetime-local" id = "date" name = "date" required>
-        <br>
-        <br>
+            <div class="event-creator">
+                <div>
+                    <span class="creator-label">Creating event as</span>
+                    <strong>{{ session['user']['name'] }}</strong>
+                    <span class="creator-email">{{ session['user']['email'] }}</span>
+                </div>
+            </div>
 
-        <label for = "meeting_point">Meeting Point:</label>
-        <input type = "text" maxlength= "100" id = "meeting_point" name = "meeting_point">
-        <br>
-        <br>
+            <form method="POST"
+                  action="{{ url_for('new_event') }}"
+                  enctype="multipart/form-data">
 
-        <label for = "price">(Optional): Event Price:</label>
-        <input type = "number" step= "any" id = "price" name = "price">
-        <br>
-        <br>
+                <h2>Event Details</h2>
 
-        <label for = "description">Event Description:</label>
-        <br>
-        <br>
-        <textarea id="description" name="description" rows="5" cols="40" maxlength="500" placeholder="Type event description here..." required></textarea>
-        <br>
-        <br>
+                <div class="event-form-grid">
 
-        <p>Select event type:</p>
-        <input type = "checkbox" id = "option1" name = "event_type" value= "Food" >
-        <label for = "option1">Food</label> 
-        <br>
+                    <div class="event-form-field">
+                        <label for="event_name">Event Title</label>
+                        <input
+                            type="text"
+                            maxlength="30"
+                            id="event_name"
+                            name="event_name"
+                            placeholder="Give your event a name"
+                            required
+                        >
+                    </div>
 
-        <input type = "checkbox" id = "option2" name = "event_type" value= "Academic" >
-        <label for = "option2">Academic</label> 
-        <br>
+                    <div class="event-form-field">
+                        <label for="city">Event Location <span>(Optional)</span></label>
+                        <input
+                            type="text"
+                            maxlength="30"
+                            id="city"
+                            name="city"
+                            placeholder="City"
+                        >
+                    </div>
 
-        <input type = "checkbox" id = "option3" name = "event_type" value= "Nightlife" >
-        <label for = "option3">Nightlife</label> 
-        <br>
+                    <div class="event-form-field">
+                        <label for="date">Event Date and Time</label>
+                        <input
+                            type="datetime-local"
+                            id="date"
+                            name="date"
+                            required
+                        >
+                    </div>
 
-        <input type = "checkbox" id = "option4" name = "event_type" value= "Music" >
-        <label for = "option4">Music</label>
-        <br>
+                    <div class="event-form-field">
+                        <label for="meeting_point">Meeting Point</label>
+                        <input
+                            type="text"
+                            maxlength="100"
+                            id="meeting_point"
+                            name="meeting_point"
+                            placeholder="Where should everyone meet?"
+                        >
+                    </div>
 
-        <input type = "checkbox" id = "option5" name = "event_type" value= "Cultural" >
-        <label for = "option5">Cultural</label>
-        <br>
+                    <div class="event-form-field">
+                        <label for="price">Event Price <span>(Optional)</span></label>
+                        <input
+                            type="number"
+                            step="any"
+                            id="price"
+                            name="price"
+                            placeholder="0.00"
+                        >
+                    </div>
 
-        <input type = "checkbox" id = "option6" name = "event_type" value= "Sport" >
-        <label for = "option6">Sport</label>
-        <br>
+                </div>
 
-        <input type = "checkbox" id = "option7" name = "event_type" value= "Nature" >
-        <label for = "option7">Nature</label>
-        <br>
+                <div class="event-form-field event-description-field">
+                    <label for="description">Event Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="5"
+                        maxlength="500"
+                        placeholder="Tell everyone what your event is about..."
+                        required
+                    ></textarea>
+                </div>
 
-        <input type = "checkbox"  id = "option8" name = "event_type" value= "Other" >
-        <label for = "option8">Other</label>
-        <br>
-        <br>
+                <div class="event-type-section">
+                    <h2>What kind of event is it?</h2>
+                    <p>Choose all categories that apply.</p>
 
-        <label for="attachment">(Optional) Chooses a file to attach:</label>
-        <input type="file" id="attachment" name="attachment" >
-        
-        <br>
-        <br>
-        <input type = "submit" value = "Create new event!">
-    </form>
+                    <div class="event-type-options">
+                        <div class="event-type-option">
+                            <input type="checkbox" id="option1" name="event_type" value="Food">
+                            <label for="option1">Food</label>
+                        </div>
+
+                        <div class="event-type-option">
+                            <input type="checkbox" id="option2" name="event_type" value="Academic">
+                            <label for="option2">Academic</label>
+                        </div>
+
+                        <div class="event-type-option">
+                            <input type="checkbox" id="option3" name="event_type" value="Nightlife">
+                            <label for="option3">Nightlife</label>
+                        </div>
+
+                        <div class="event-type-option">
+                            <input type="checkbox" id="option4" name="event_type" value="Music">
+                            <label for="option4">Music</label>
+                        </div>
+
+                        <div class="event-type-option">
+                            <input type="checkbox" id="option5" name="event_type" value="Cultural">
+                            <label for="option5">Cultural</label>
+                        </div>
+
+                        <div class="event-type-option">
+                            <input type="checkbox" id="option6" name="event_type" value="Sport">
+                            <label for="option6">Sport</label>
+                        </div>
+
+                        <div class="event-type-option">
+                            <input type="checkbox" id="option7" name="event_type" value="Nature">
+                            <label for="option7">Nature</label>
+                        </div>
+
+                        <div class="event-type-option">
+                            <input type="checkbox" id="option8" name="event_type" value="Other">
+                            <label for="option8">Other</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="event-form-field event-attachment">
+                    <label for="attachment">Add an Attachment <span>(Optional)</span></label>
+                    <input type="file" id="attachment" name="attachment">
+                    <p>You can attach a flyer, image, or other event-related file.</p>
+                </div>
+
+                <button type="submit">Create Event</button>
+
+            </form>
+        </section>
+    </main>
 </body>
+</html>

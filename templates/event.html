@@ -5,171 +5,278 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ event.event_name }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        .card { border: 1px solid #ccc; border-radius: 8px; padding: 1.5rem; background: #fff; margin-bottom: 1rem; }
-        .comment-card { border: 1px solid #eee; border-radius: 6px; padding: 1rem; background: #f9f9f9; margin-bottom: 0.75rem; }
-        .reply-card { border-left: 3px solid #ff00e6; background: #fff; padding: 0.5rem 1rem; margin: 0.5rem 0 0.5rem 1.5rem; }
-    </style>
 </head>
+
 <body>
     {% include "flash_messages.html" %}
-    <a href="{{ url_for('main') }}"> back to Main Page</a>
 
-    <h1>{{ event.event_name }}</h1>
+    <main class="event-page">
 
-    {% if request.args.get('edit') %}
-    <form method="POST" action="{{url_for('event', eid=event.eid)}}" enctype="multipart/form-data">
-        <p>Name</p>
-        <p>{{session['user']['name']}}</p>
-        <p>Email</p>
-        <p>{{session['user']['email']}}</p>
+        <nav class="event-nav">
+            <a href="{{ url_for('main') }}">back to Main Page</a>
+        </nav>
 
-        
-        <label for = "event_name">Event Title:</label>
-        <input type = "text" maxlength= "30" id = "event_name" 
-        name = "event_name" value = "{{ event.event_name}}" required>
-        <br>
-        <br>
+        <header class="event-heading">
+            <h1>{{ event.event_name }}</h1>
+        </header>
 
-        <label for = "city">(Optional): Event Location (City):</label>
-        <input type = "text" maxlength= "30" id = "city" 
-        name = "city" value = "{{ event.city or '' }}">
-        <br>
-        <br>
+        {% if request.args.get('edit') %}
 
-        <label for = "date">Event Date and Time:</label>
-        <input type = "datetime-local" id = "date" 
-        name = "date" value = "{{ event.date }}" required>
-        <br>
-        <br>
+            <section class="form-container form-wide event-edit-container">
 
-        <label for = "meeting_point">Meeting Point:</label>
-        <input type = "text" maxlength= "100" id = "meeting_point" 
-        name = "meeting_point" value = "{{ event.meeting_point or '' }}">
-        <br>
-        <br>
+                <div class="event-edit-intro">
+                    <p><strong>Name</strong></p>
+                    <p>{{ session['user']['name'] }}</p>
 
-        <label for = "price">(Optional): Event Price:</label>
-        <input type = "number" step= "any" id = "price" 
-        name = "price" value = "{{ event.price or '' }}">
-        <br>
-        <br>
+                    <p><strong>Email</strong></p>
+                    <p>{{ session['user']['email'] }}</p>
+                </div>
 
-        <label for = "description">Event Description:</label>
-        <textarea id="description" name="description" rows="5" 
-        cols="40" maxlength="500" required>{{ event.description }}</textarea>
-        <br>
-        <br>
+                <form method="POST"
+                      action="{{ url_for('event', eid=event.eid) }}"
+                      enctype="multipart/form-data">
 
-        <p>Select event type:</p>
-        
-        <p>Debug: {{ event['event_type'] }}</p>
-        <p>Food match: {{ 'Food' in event['event_type'] }}</p>
+                    <div class="event-form-grid">
 
-        <input type = "checkbox"  id = "option1" name = "event_type" value= "Food"
-        {% if "Food" in event["event_type"] %}checked{% endif %}>
-        <label for = "option1">Food</label> 
-        <br>
+                        <div class="event-form-field">
+                            <label for="event_name">Event Title:</label>
+                            <input type="text" maxlength="30" id="event_name"
+                                   name="event_name"
+                                   value="{{ event.event_name }}" required>
+                        </div>
 
-        <input type = "checkbox"  id = "option2" name = "event_type" value= "Academic" 
-        {% if "Academic" in event["event_type"] %}checked{% endif %}>
-        <label for = "option2">Academic</label> 
-        <br>
+                        <div class="event-form-field">
+                            <label for="city">(Optional): Event Location (City):</label>
+                            <input type="text" maxlength="30" id="city"
+                                   name="city" value="{{ event.city or '' }}">
+                        </div>
 
-        <input type = "checkbox"  id = "option3" name = "event_type" value= "Nightlife" 
-        {% if "Nightlife" in event["event_type"] %}checked{% endif %}>
-        <label for = "option3">Nightlife</label> 
-        <br>
+                        <div class="event-form-field">
+                            <label for="date">Event Date and Time:</label>
+                            <input type="datetime-local" id="date"
+                                   name="date" value="{{ event.date }}" required>
+                        </div>
 
-        <input type = "checkbox"  id = "option4" name = "event_type" value= "Music" 
-        {% if "Music" in event["event_type"] %}checked{% endif %}>
-        <label for = "option4">Music</label>
-        <br>
+                        <div class="event-form-field">
+                            <label for="meeting_point">Meeting Point:</label>
+                            <input type="text" maxlength="100" id="meeting_point"
+                                   name="meeting_point"
+                                   value="{{ event.meeting_point or '' }}">
+                        </div>
 
-        <input type = "checkbox"  id = "option5" name = "event_type" value= "Cultural" 
-        {% if "Cultural" in event["event_type"] %}checked{% endif %}>
-        <label for = "option5">Cultural</label>
-        <br>
+                        <div class="event-form-field">
+                            <label for="price">(Optional): Event Price:</label>
+                            <input type="number" step="any" id="price"
+                                   name="price" value="{{ event.price or '' }}">
+                        </div>
 
-        <input type = "checkbox"  id = "option6" name = "event_type" value= "Sport" 
-        {% if "Sport" in event["event_type"] %}checked{% endif %}>
-        <label for = "option6">Sport</label>
-        <br>
+                        <div class="event-form-field event-description-field">
+                            <label for="description">Event Description:</label>
+                            <textarea id="description" name="description"
+                                      rows="5" maxlength="500"
+                                      required>{{ event.description }}</textarea>
+                        </div>
 
-        <input type = "checkbox"  id = "option7" name = "event_type" value= "Nature" 
-        {% if "Nature" in event["event_type"] %}checked{% endif %}>
-        <label for = "option7">Nature</label>
-        <br>
+                    </div>
 
-        <input type = "checkbox"  id = "option8" name = "event_type" value= "Other" 
-        {% if "Other" in event["event_type"] %}checked{% endif %}>
-        <label for = "option8">Other</label>
-        <br>
-        <br>
+                    <div class="event-type-section">
+                        <p>Select event type:</p>
 
-        <label for="attachment">(Optional) Chooses a file to attach:</label>
-        <input type="file" id="attachment" 
-        name="attachment">
+                        <div class="event-type-options">
 
-        {% if event and event.attachment %}
-            <p>Current attachment:</p>
-            <img src="{{ url_for('pic', eid=event.eid) }}" alt="{{ event.event_name}}">
+                            <label class="event-type-option">
+                                <input type="checkbox" id="option1"
+                                       name="event_type" value="Food"
+                                       {% if "Food" in event["event_type"] %}checked{% endif %}>
+                                <span>Food</span>
+                            </label>
+
+                            <label class="event-type-option">
+                                <input type="checkbox" id="option2"
+                                       name="event_type" value="Academic"
+                                       {% if "Academic" in event["event_type"] %}checked{% endif %}>
+                                <span>Academic</span>
+                            </label>
+
+                            <label class="event-type-option">
+                                <input type="checkbox" id="option3"
+                                       name="event_type" value="Nightlife"
+                                       {% if "Nightlife" in event["event_type"] %}checked{% endif %}>
+                                <span>Nightlife</span>
+                            </label>
+
+                            <label class="event-type-option">
+                                <input type="checkbox" id="option4"
+                                       name="event_type" value="Music"
+                                       {% if "Music" in event["event_type"] %}checked{% endif %}>
+                                <span>Music</span>
+                            </label>
+
+                            <label class="event-type-option">
+                                <input type="checkbox" id="option5"
+                                       name="event_type" value="Cultural"
+                                       {% if "Cultural" in event["event_type"] %}checked{% endif %}>
+                                <span>Cultural</span>
+                            </label>
+
+                            <label class="event-type-option">
+                                <input type="checkbox" id="option6"
+                                       name="event_type" value="Sport"
+                                       {% if "Sport" in event["event_type"] %}checked{% endif %}>
+                                <span>Sport</span>
+                            </label>
+
+                            <label class="event-type-option">
+                                <input type="checkbox" id="option7"
+                                       name="event_type" value="Nature"
+                                       {% if "Nature" in event["event_type"] %}checked{% endif %}>
+                                <span>Nature</span>
+                            </label>
+
+                            <label class="event-type-option">
+                                <input type="checkbox" id="option8"
+                                       name="event_type" value="Other"
+                                       {% if "Other" in event["event_type"] %}checked{% endif %}>
+                                <span>Other</span>
+                            </label>
+
+                        </div>
+                    </div>
+
+                    <div class="event-attachment">
+                        <label for="attachment">(Optional) Chooses a file to attach:</label>
+                        <input type="file" id="attachment" name="attachment">
+
+                        {% if event and event.attachment %}
+                            <p>Current attachment:</p>
+                            <img src="{{ url_for('pic', eid=event.eid) }}"
+                                 alt="{{ event.event_name }}">
+                        {% endif %}
+                    </div>
+
+                    <button type="submit">Update Event</button>
+
+                </form>
+
+                <p class="form-links">
+                    <a href="{{ url_for('event', eid=event.eid) }}">Cancel</a>
+                </p>
+
+            </section>
+
+        {% else %}
+
+            {% if event.attachment %}
+                <div class="event-top-image">
+                    <img src="{{ url_for('pic', eid=event.eid) }}"
+                         alt="{{ event.event_name }}">
+                </div>
+            {% endif %}
+
+            <section class="event-details-card">
+
+                <div class="event-info-grid">
+
+                    <div class="event-info-item">
+                        <strong>Person:</strong>
+                        <span>{{ event.name }}</span>
+                    </div>
+
+                    <div class="event-info-item">
+                        <strong>Location:</strong>
+                        <span>{{ event.city }}</span>
+                    </div>
+
+                    <div class="event-info-item">
+                        <strong>Meeting Point:</strong>
+                        <span>{{ event.meeting_point }}</span>
+                    </div>
+
+                    <div class="event-info-item">
+                        <strong>Date & Time:</strong>
+                        <span>{{ event.date }}</span>
+                    </div>
+
+                    <div class="event-info-item">
+                        <strong>Price:</strong>
+                        <span>{{ '$' ~ event.price }}</span>
+                    </div>
+
+                </div>
+
+                <div class="event-description">
+                    <strong>Description:</strong>
+                    <p>{{ event.description }}</p>
+                </div>
+
+                <div class="event-tags-section">
+                    <strong>Event Tag(s):</strong>
+                    <div class="event-tags">
+                        <span class="event-tag">{{ event.event_type }}</span>
+                    </div>
+                </div>
+
+            </section>
+
+            {% if event.uid != session['user']['uid'] %}
+
+                <section class="event-rsvp-card">
+                    <form method="POST"
+                          action="{{ url_for('rsvp_event', eid=event.eid) }}">
+
+                        <div class="event-rsvp-options">
+
+                            <div>
+                                <input type="radio" id="yes"
+                                       value="yes" name="status" required>
+                                <label for="yes">Yes</label>
+                            </div>
+
+                            <div>
+                                <input type="radio" id="no"
+                                       value="no" name="status">
+                                <label for="no">No</label>
+                            </div>
+
+                            <div>
+                                <input type="radio" id="maybe"
+                                       value="maybe" name="status">
+                                <label for="maybe">Maybe</label>
+                            </div>
+
+                        </div>
+
+                        <button type="submit">RSVP to Event</button>
+
+                    </form>
+                </section>
+
+            {% else %}
+
+                <p class="event-host-message">You created this event!</p>
+
+            {% endif %}
+
+            {% if event.uid == session['user']['uid'] %}
+                <div class="event-owner-actions">
+                    <a href="{{ url_for('event', eid=event.eid, edit='true') }}">
+                        Update Event
+                    </a>
+
+                    <a href="{{ url_for('event', eid=event.eid, delete='true') }}">
+                        Delete Event
+                    </a>
+                </div>
+            {% endif %}
+
         {% endif %}
-        
-        <br>
-        <br>
 
-        <input type = "submit" value = "Update Event">
-    </form>
-    <a href="{{url_for('event', eid=event.eid)}}">Cancel</a>
+        <section class="event-comments-section">
+            {% include "comment.html" %}
+        </section>
 
-    {% else %}
+    </main>
 
-    <!-- Event Details Card -->
-    <div class="card">
-        <p><strong>Person:</strong> {{ event.name }}</p>
-        <p><strong>Location:</strong> {{ event.city }}</p>
-        <p><strong>Meeting Point:</strong> {{ event.meeting_point }}</p>
-        <p><strong>Date & Time:</strong> {{ event.date }}</p>
-        <p><strong>Price:</strong> {{ '$' ~ event.price  }}</p>
-        <p><strong>Description:</strong> {{ event.description }}</p>
-        <p><strong>Event Tag(s):</strong> {{event.event_type}}</p>
-
-        {% if event.attachment %}
-            <img src="{{ url_for('pic', eid=event.eid) }}" alt="{{ event.event_name}}">
-        {% endif %}
-    </div>
-
-    {% if event.uid != session['user']['uid'] %}
-        <form method="POST" action="{{ url_for('rsvp_event', eid=event.eid) }}">
-
-            <label for = "yes">Yes</label>
-            <input type = "radio" value = "yes" name = 'status' required>
-
-            <label for = "no">No</label>
-            <input type = "radio"  value = "no" name = 'status' >
-
-            <label for = "maybe">Maybe</label>
-            <input type = "radio"  value = "maybe" name = 'status' >
-
-            <button type="submit">RSVP to Event</button>
-        </form>
-    {% else %}
-        <p>You created this event!</p>
-    {% endif %}
-
-    
-    {% if event.uid == session['user']['uid'] %}
-        <a href="{{ url_for('event', eid=event.eid, edit='true')}}">Update Event</a>
-    {% endif %}
-
-    {% if event.uid == session['user']['uid'] %}
-        <a href="{{ url_for('event', eid=event.eid, delete='true')}}">Delete Event</a>
-    {% endif %}
-
-    {% endif %}
-
-    {% include "comment.html" %}
-    
 </body>
 </html>
+```

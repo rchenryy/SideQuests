@@ -10,68 +10,83 @@
 <body>
     {% include 'flash_messages.html' %}
 
-    <a href="{{ url_for('main') }}">Back to Main Page</a>
+    <main class="rsvp-page">
 
-    <p>Here are all the events you have RSVP'd to!</p>
+        <nav class="rsvp-nav">
+            <a href="{{ url_for('main') }}">Back to Main Page</a>
+        </nav>
 
-    <h2>Yes - I'm Going!</h2>
+        <header class="rsvp-heading">
+            <h1>My RSVPs</h1>
+            <p>Here are all the events you have RSVP'd to!</p>
+        </header>
 
-    {% for event in events %}
-        {% if event.status == 'yes' %}
-            <div class="card">
-                <h2>{{ event.event_name }}</h2>
-                <p><strong>Person:</strong> {{ event.name }}</p>
-                <p><strong>Location:</strong> {{ event.city }}</p>
-                <p><strong>Meeting Point:</strong> {{ event.meeting_point }}</p>
-                <p><strong>Date & Time:</strong> {{ event.date }}</p>
-                <p><strong>Price:</strong> {{ '$' ~ event.price if event.price else 'Free' }}</p>
-                <p><strong>Description:</strong> {{ event.description }}</p>
-                <p><strong>Event Tag(s):</strong> {{ event.event_type }}</p>
-                <a href="{{ url_for('event', eid=event.eid) }}">View Event</a>
+        <section class="rsvp-section">
+            <h2>Yes - I'm Going!</h2>
+
+            <div class="rsvp-events">
+                {% for event in events if event.status == 'yes' %}
+                    <div class="card rsvp-event-card">
+                        <h2>{{ event.event_name }}</h2>
+                        <p><strong>Person:</strong> {{ event.name }}</p>
+                        <p><strong>Location:</strong> {{ event.city }}</p>
+                        <p><strong>Meeting Point:</strong> {{ event.meeting_point }}</p>
+                        <p><strong>Date & Time:</strong> {{ event.date }}</p>
+                        <p><strong>Price:</strong> {{ '$' ~ event.price if event.price else 'Free' }}</p>
+                        <p><strong>Description:</strong> {{ event.description }}</p>
+                        <p><strong>Event Tag(s):</strong> {{ event.event_type }}</p>
+                        <a href="{{ url_for('event', eid=event.eid) }}">View Event</a>
+                    </div>
+                {% else %}
+                    <p class="rsvp-empty-message">You haven't said yes to any events yet!</p>
+                {% endfor %}
             </div>
-        {% else %}
-            <p>You haven't said yes to any events yet!</p>
-        {% endif %}
-    {% endfor %}
+        </section>
 
-    <h2>Maybe - I'm Interested</h2>
+        <section class="rsvp-section">
+            <h2>Maybe - I'm Interested</h2>
 
-    {% for event in events %}
-        {% if event.status == 'maybe' %}
-            <div class="card">
-                <h2>{{ event.event_name }}</h2>
-                <p><strong>Person:</strong> {{ event.name }}</p>
-                <p><strong>Location:</strong> {{ event.city }}</p>
-                <p><strong>Meeting Point:</strong> {{ event.meeting_point }}</p>
-                <p><strong>Date & Time:</strong> {{ event.date }}</p>
-                <p><strong>Price:</strong> {{ '$' ~ event.price if event.price else 'Free' }}</p>
-                <p><strong>Description:</strong> {{ event.description }}</p>
-                <p><strong>Event Tag(s):</strong> {{ event.event_type }}</p>
-                <a href="{{ url_for('event', eid=event.eid) }}">View Event</a>
+            <div class="rsvp-events">
+                {% for event in events if event.status == 'maybe' %}
+                    <div class="card rsvp-event-card">
+                        <h2>{{ event.event_name }}</h2>
+                        <p><strong>Person:</strong> {{ event.name }}</p>
+                        <p><strong>Location:</strong> {{ event.city }}</p>
+                        <p><strong>Meeting Point:</strong> {{ event.meeting_point }}</p>
+                        <p><strong>Date & Time:</strong> {{ event.date }}</p>
+                        <p><strong>Price:</strong> {{ '$' ~ event.price if event.price else 'Free' }}</p>
+                        <p><strong>Description:</strong> {{ event.description }}</p>
+                        <p><strong>Event Tag(s):</strong> {{ event.event_type }}</p>
+                        <a href="{{ url_for('event', eid=event.eid) }}">View Event</a>
+                    </div>
+                {% else %}
+                    <p class="rsvp-empty-message">You haven't marked any events as maybe yet!</p>
+                {% endfor %}
             </div>
-        {% else %}
-            <p>You haven't marked any events as maybe yet!</p>
-        {% endif %}
-    {% endfor %}
+        </section>
 
-   <h2>No - I'm Not Going</h2>
+        <section class="rsvp-section">
+            <h2>No - I'm Not Going</h2>
 
-    {% for event in events %}
-        {% if event.status == 'no' %}
-            <div class="card">
-                <h2>{{ event.event_name }}</h2>
-                <p><strong>Person:</strong> {{ event.name }}</p>
-                <p><strong>Location:</strong> {{ event.city }}</p>
-                <p><strong>Meeting Point:</strong> {{ event.meeting_point }}</p>
-                <p><strong>Date & Time:</strong> {{ event.date }}</p>
-                <p><strong>Price:</strong> {{ '$' ~ event.price if event.price else 'Free' }}</p>
-                <p><strong>Description:</strong> {{ event.description }}</p>
-                <p><strong>Event Tag(s):</strong> {{ event.event_type }}</p>
-                <a href="{{ url_for('event', eid=event.eid) }}">View Event</a>
+            <div class="rsvp-events">
+                {% for event in events if event.status == 'no' %}
+                    <div class="card rsvp-event-card">
+                        <h2>{{ event.event_name }}</h2>
+                        <p><strong>Person:</strong> {{ event.name }}</p>
+                        <p><strong>Location:</strong> {{ event.city }}</p>
+                        <p><strong>Meeting Point:</strong> {{ event.meeting_point }}</p>
+                        <p><strong>Date & Time:</strong> {{ event.date }}</p>
+                        <p><strong>Price:</strong> {{ '$' ~ event.price if event.price else 'Free' }}</p>
+                        <p><strong>Description:</strong> {{ event.description }}</p>
+                        <p><strong>Event Tag(s):</strong> {{ event.event_type }}</p>
+                        <a href="{{ url_for('event', eid=event.eid) }}">View Event</a>
+                    </div>
+                {% else %}
+                    <p class="rsvp-empty-message">You haven't declined any events yet!</p>
+                {% endfor %}
             </div>
-        {% else %}
-            <p>You haven't declined any events yet!</p>
-        {% endif %}
-    {% endfor %}
+        </section>
+
+    </main>
 </body>
 </html>

@@ -289,6 +289,8 @@ def user(uid):
                 if uid == session['user']['uid']:
                     session["user"] = db.update_user(uid, user, conn)
                     return redirect(url_for("user", uid=uid))
+
+            return redirect(url_for("user", uid=uid))
                                 
     return redirect(url_for("login"))
 
