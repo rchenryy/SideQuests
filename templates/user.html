@@ -86,9 +86,11 @@
             Edit Profile
         </a>
 
-        <a href="{{ url_for('user', uid=session['user']['uid'], delete='true') }}">
-            Delete Profile
-        </a>
+        <form method="POST" action="{{ url_for('user', uid=user.uid) }}">
+            <button type="submit" name="action" value="delete">
+                Delete Profile
+            </button>
+        </form>
 
         <a href="{{ url_for('login') }}">
             Logout
