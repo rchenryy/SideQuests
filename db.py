@@ -4,14 +4,12 @@ from pwd_context import hash_password
 
 
 def insert_user(user, conn):
-    """Use user dict to insert into user table, might need separate function for deaing w passwords
-    this function should return the uid to then redirect to user.html, add cookie to session
+    """Use user dict to insert into user table, as well has hash the password 
+    Return uid and redirect to login.html
     """
     hashed = hash_password(user["password"])
 
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
-        # is there another way to check if a username already exists to not cause the auto
-        # incrementer to trigger?
         try:
             curs.execute(
                 """INSERT INTO user(name, class, bio, dob, email, password)
@@ -40,7 +38,7 @@ def insert_user(user, conn):
 
 
 def insert_event(event, uid, conn):
-    """Use event dict to insert into event table, return eid and redirect to event.html"""
+    """Use event dict to insert into event table, return eid in order to redirect to event.html"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         price = event.get("price", 0) or 0
         attachment = event.get("attachment")
@@ -67,7 +65,7 @@ def insert_event(event, uid, conn):
 
 
 def insert_comment(uid, eid, comment, conn):
-    """Use comment dict to insert a comment into the comment table, return cid and
+    """Use comment dict to insert a comment into the comment table, return cid in order to
     redirect to event.html"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
@@ -81,7 +79,7 @@ def insert_comment(uid, eid, comment, conn):
 
 
 def insert_response(uid, eid, cid, response, conn):
-    """Use response dict to insert a response into the response table, return rid and
+    """Use response dict to insert a response into the response table, return rid in order to
     redirect to event.html"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
@@ -95,8 +93,7 @@ def insert_response(uid, eid, cid, response, conn):
 
 
 def insert_rsvp(rsvp, conn):
-    """Use rsvp dict to insert a response into the rsvp table, return status and
-    redirect to event.html"""
+    """Use rsvp dict to insert a response into the rsvp table, return status of the rsvp"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """INSERT INTO rsvp(uid, eid, status)
@@ -107,6 +104,7 @@ def insert_rsvp(rsvp, conn):
 
 
 def login_user(email, conn):
+    """Use email to find user in user table, return a user dict with uid and password for login purposes"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT uid, password
@@ -199,7 +197,7 @@ def find_responses(cid, conn):
         return responses
 
 def find_rsvps(uid, conn):
-    """Use the uid to find all the rsvps of a user from the database"""
+    """Use the uid to find all the rsvps of a user from the database, return a list of rsvp dicts with rsvp information"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
             curs.execute(
                 """SELECT uid, eid, status
@@ -211,7 +209,7 @@ def find_rsvps(uid, conn):
             return rsvps
 
 def update_rsvp(uid, rsvp, conn):
-    """Use the uid and rsvp dict to update the rsvp table, return the updated rsvp"""
+    """Use the uid and rsvp dict to update the rsvp information of a user in the rsvp table, return the updated rsvp"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """UPDATE rsvp 
@@ -231,7 +229,7 @@ def update_rsvp(uid, rsvp, conn):
     return rsvps
 
 def update_user(uid, user, conn):
-    """Use the uid to update the user details and table in the database"""
+    """Use the uid to update the user details and table in the database, return the updated user dict"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """UPDATE user 
@@ -328,7 +326,7 @@ def delete_response(rid, conn):
         return
     
 def search_events(pattern, conn):
-    """Search for events in the database by name, return a list of event that were searched"""
+    """Search for events in the database by name, return a list of event that were found"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT uid, name, eid, event_name, event_type, city, date, meeting_point, description, attachment, price
@@ -342,7 +340,7 @@ def search_events(pattern, conn):
 
 
 def month_events(conn):
-    """Search for events in the database that are happening this month"""
+    """Search for events in the database that are happening the current month, return a list of events that were found"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT uid, name, eid, event_name, event_type, city, date, meeting_point, description, attachment, price
@@ -355,7 +353,7 @@ def month_events(conn):
         return events
 
 def insert_picfile(eid, filename, conn):
-    """Use eid to store the filename into the event table"""
+    """Use eid to store the filename of an uploaded attachment of an event into the event table"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """UPDATE event
