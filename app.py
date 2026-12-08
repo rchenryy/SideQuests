@@ -374,25 +374,8 @@ def rsvp():
     user = session.get('user')
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-<<<<<<< HEAD
-
-            with conn.cursor(pymysql.cursors.DictCursor) as curs:
-
-                sql = '''
-                    SELECT event.*, rsvp.status
-                    FROM event
-                    JOIN rsvp ON event.eid = rsvp.eid
-                    WHERE rsvp.uid = %s
-                    ORDER BY rsvp.status, event.date
-                '''
-
-                curs.execute(sql, [session['user']['uid']])
-                events = curs.fetchall()
-
-=======
                 uid = user['uid']
                 events = db.find_rsvp_events(uid, conn)
->>>>>>> 1eea764 (added comments, modularized rvsp endpts)
                 return render_template('rsvp.html', events=events)
     return redirect(url_for('login'))
 
@@ -429,29 +412,6 @@ def rsvp_event(eid):
 
                 options = {"yes", "no", "maybe"}
 
-<<<<<<< HEAD
-                if value not in options:
-                    return redirect(url_for('event', eid=eid))
-                
-                with conn.cursor() as curs:
-
-                    if already_rsvped:
-                        curs.execute('''
-                            UPDATE rsvp
-                            SET status = %s
-                            WHERE uid = %s AND eid = %s
-                        ''', [value, uid, eid])
-
-                    else:
-                        curs.execute('''
-                            INSERT INTO rsvp (uid, eid, status)
-                            VALUES (%s, %s, %s)
-                        ''', [uid, eid, value])
-
-                    conn.commit()
-                    return redirect(url_for('rsvp'))
-    return redirect(url_for('login'))
-=======
             if value not in options:
                 return redirect(url_for('event', eid=eid))
             
@@ -464,7 +424,6 @@ def rsvp_event(eid):
                     db.insert_rsvp(value, uid, eid, conn)
 
                 return redirect(url_for('rsvp'))
->>>>>>> 1eea764 (added comments, modularized rvsp endpts)
 
 
 if __name__ == "__main__":
