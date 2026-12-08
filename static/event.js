@@ -138,11 +138,17 @@ function createResponseForm() {
     form.className = "response-form";
     form.hidden = true;
 
+    const label = document.createElement("label");
+    label.htmlFor = "response";
+    label.textContent = "Your Response";
+
     const textarea = document.createElement("textarea");
     textarea.name = "response";
+    textarea.id = "response";
     textarea.required = true;
 
     form.append(
+        label,
         textarea,
         createButton("Post Response", "", "submit")
     );

@@ -1,11 +1,12 @@
 
 <!-- Add comment -->
 <section id="comments">
-    <h3>Comments</h3>
+    <h2>Comments</h2>
 
     <form id="comment-form">
         <input type="hidden" name="eid" value="{{ event.eid }}">
-        <textarea name="comment" placeholder="Write a comment..." required></textarea>
+        <label for="comment">Your Comment</label>
+        <textarea name="comment" id="comment" placeholder="Write a comment..." required></textarea>
         <button type="submit">Post Comment</button>
     </form>
 
@@ -24,10 +25,12 @@
 
             <!-- Hidden response form -->
             <form class="response-form" hidden>
+
                 <input type="hidden" name="eid" value="{{ event.eid }}">
                 <input type="hidden" name="cid" value="{{ comment.cid }}">
 
-                <textarea name="response" placeholder="Write a response..." required></textarea>
+                <label for="response">Your Response</label>
+                <textarea name="response" id="response" placeholder="Write a response..." required></textarea>
                 <button type="submit">Post Response</button>
             </form>
 
