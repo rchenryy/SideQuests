@@ -24,7 +24,7 @@
         <form action="{{url_for('new_user')}}" method="post">
             
             <label for = "name">Name</label> 
-            <input name="name" type="text" maxlength="30" autocomplete="name" 
+            <input id="name" name="name" type="text" maxlength="30" autocomplete="name" 
                 value="{{user.name}}" required>
             
             {% if message %}
@@ -33,15 +33,15 @@
             </div>{% endif %}
             
             <label for = "email">Wellesley Username </label>
-            <input name="email" type="text" maxlength="5" value="{{user.email}}" 
+            <input id="email" name="email" type="text" maxlength="5" value="{{user.email}}" 
                 required>
             
             <label for = "password">Password </label> 
-            <input name="password" type="password" maxlength="30" 
+            <input id="password" name="password" type="password" maxlength="30" 
                 value="{{user.password}}" required>
        
             <label for = "class">Class year</label>
-                    <select name="class" required>
+                    <select id="class" name="class" required>
                         {% if user['class'] == '' %}
                             <option value="" disabled selected>Select</option>
                         {% else %}
@@ -51,11 +51,11 @@
                     </select>                
                 
             <label for="dob">Date of birth</label> 
-            <input name="dob" type="date"
+            <input id="dob" name="dob" type="date"
                 autocomplete="bday" value="{{user.dob}}" required> 
 
             <label for="bio">Bio</label> 
-            <textarea name="bio" maxlength="250" 
+            <textarea id="bio" name="bio" maxlength="250" 
                 placeholder="Tell us about yourself..">{{user.bio}}</textarea>
             
             
@@ -63,6 +63,7 @@
         </form>
 
         <script>
+    <!-- Section below uses javascript which is does not pass the html validation-->
     const sel = document.querySelector('[name=class]');
     const y = new Date().getFullYear();
     for (let i = y - 5; i <= y + 6; i++) sel.add(new Option(i, i));
