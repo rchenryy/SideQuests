@@ -61,10 +61,13 @@ def login():
 
 @app.route("/main")
 def main():
-    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-        events = db.month_events(conn)
-        return render_template("main.html", events=events)
-    return render_template("main.html")
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            events = db.month_events(conn)
+            return render_template("main.html", events=events)
+        return render_template("main.html")
+    return redirect(url_for("login"))
 
 
 @app.route("/new-user", methods=["POST", "GET"])
@@ -139,18 +142,21 @@ def upload_file(eid, conn):
 
 @app.route("/new-event", methods=["POST", "GET"])
 def new_event():
-    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-        if request.method == "GET":
-            return render_template("new_event.html")
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            if request.method == "GET":
+                return render_template("new_event.html")
 
-        event = request.form
-        eid = db.insert_event(event, session["user"]["uid"], conn)
+            event = request.form
+            eid = db.insert_event(event, session["user"]["uid"], conn)
 
-        #calling the upload file functioon to handle the file upload if a file is attached
-        upload_result = upload_file(eid, conn)
-        if upload_result is not None:
-            return upload_result #flashes the error message and redirects to the event form if there was an error
-        return redirect(url_for("event", eid=eid))
+            #calling the upload file functioon to handle the file upload if a file is attached
+            upload_result = upload_file(eid, conn)
+            if upload_result is not None:
+                return upload_result #flashes the error message and redirects to the event form if there was an error
+            return redirect(url_for("event", eid=eid))
+    return redirect(url_for("login"))
 
 #helper function route to get the attached file from the database 
 @app.route("/pic/<int:eid>")
@@ -300,31 +306,34 @@ def user(uid):
 # search function
 @app.route("/search")
 def search():
-    search_text = request.args.get("search", "").strip()
+    user = session.get('user')
+    if user:
+        search_text = request.args.get("search", "").strip()
 
-    # If there is no search query, redirect back to the main page
-    if not search_text:
-        return redirect(url_for("main"))
+        # If there is no search query, redirect back to the main page
+        if not search_text:
+            return redirect(url_for("main"))
 
-    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-        pattern = f"%{search_text}%"
-        events = db.search_events(pattern, conn)
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            pattern = f"%{search_text}%"
+            events = db.search_events(pattern, conn)
 
-        print(
-            f"Found {len(events)} events matching the search pattern '{search_text}'."
-        )
+            print(
+                f"Found {len(events)} events matching the search pattern '{search_text}'."
+            )
 
-        # If no events found, flash a message and redirect back
-        if len(events) == 0:
+            # If no events found, flash a message and redirect back
+            if len(events) == 0:
+                return render_template("main.html", events=events)
+
+            # Redirect to the event page if there is only one match
+            if len(events) == 1:
+                eid = events[0]["eid"]
+                return redirect(url_for("event", eid=eid))
+
+            # Multiple matches found: render the main page passing the filtered events
             return render_template("main.html", events=events)
-
-        # Redirect to the event page if there is only one match
-        if len(events) == 1:
-            eid = events[0]["eid"]
-            return redirect(url_for("event", eid=eid))
-
-        # Multiple matches found: render the main page passing the filtered events
-        return render_template("main.html", events=events)
+    return redirect(url_for("login"))
 
 @app.route("/rsvp", methods = ["POST", "GET"])
 def rsvp():
@@ -332,74 +341,80 @@ def rsvp():
     Displays all of the events a user has rsvped to, sorted by
     'yes', 'maybe', 'no'.
     '''
-    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
 
-        with conn.cursor(pymysql.cursors.DictCursor) as curs:
+            with conn.cursor(pymysql.cursors.DictCursor) as curs:
 
-            sql = '''
-                SELECT event.*, rsvp.status
-                FROM event
-                JOIN rsvp ON event.eid = rsvp.eid
-                WHERE rsvp.uid = %s
-                ORDER BY rsvp.status, event.date
-            '''
+                sql = '''
+                    SELECT event.*, rsvp.status
+                    FROM event
+                    JOIN rsvp ON event.eid = rsvp.eid
+                    WHERE rsvp.uid = %s
+                    ORDER BY rsvp.status, event.date
+                '''
 
-            curs.execute(sql, [session['user']['uid']])
-            events = curs.fetchall()
+                curs.execute(sql, [session['user']['uid']])
+                events = curs.fetchall()
 
-            return render_template('rsvp.html', events=events)
+                return render_template('rsvp.html', events=events)
+    return redirect(url_for('login'))
 
 @app.route('/rsvp/<eid>/', methods=['POST'])
 def rsvp_event(eid):
     '''
     Allows users to RSVP to an event
     '''
-    with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-        with conn.cursor(pymysql.cursors.DictCursor) as curs:
+    user = session.get('user')
+    if user:
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+            with conn.cursor(pymysql.cursors.DictCursor) as curs:
 
-            uid = session['user']['uid']
+                uid = session['user']['uid']
 
-            event = db.find_event(eid, conn)
+                event = db.find_event(eid, conn)
 
-            if event is None:
-                return redirect(url_for('main'))
+                if event is None:
+                    return redirect(url_for('main'))
 
-            if event['uid'] == uid:
-                return redirect(url_for('event'))
+                if event['uid'] == uid:
+                    return redirect(url_for('event'))
 
-            rsvps = db.find_rsvps(uid, conn)
+                rsvps = db.find_rsvps(uid, conn)
 
-            already_rsvped = False
+                already_rsvped = False
 
-            for rsvp in rsvps:
-                if rsvp['eid'] == int(eid):
-                    already_rsvped = True
-                    break
+                for rsvp in rsvps:
+                    if rsvp['eid'] == int(eid):
+                        already_rsvped = True
+                        break
 
-            value = request.form.get('status')
+                value = request.form.get('status')
 
-            options = {"yes", "no", "maybe"}
+                options = {"yes", "no", "maybe"}
 
-            if value not in options:
-                return redirect(url_for('event', eid=eid))
-            
-            with conn.cursor() as curs:
+                if value not in options:
+                    return redirect(url_for('event', eid=eid))
+                
+                with conn.cursor() as curs:
 
-                if already_rsvped:
-                    curs.execute('''
-                        UPDATE rsvp
-                        SET status = %s
-                        WHERE uid = %s AND eid = %s
-                    ''', [value, uid, eid])
+                    if already_rsvped:
+                        curs.execute('''
+                            UPDATE rsvp
+                            SET status = %s
+                            WHERE uid = %s AND eid = %s
+                        ''', [value, uid, eid])
 
-                else:
-                    curs.execute('''
-                        INSERT INTO rsvp (uid, eid, status)
-                        VALUES (%s, %s, %s)
-                    ''', [uid, eid, value])
+                    else:
+                        curs.execute('''
+                            INSERT INTO rsvp (uid, eid, status)
+                            VALUES (%s, %s, %s)
+                        ''', [uid, eid, value])
 
-                conn.commit()
-                return redirect(url_for('rsvp'))
+                    conn.commit()
+                    return redirect(url_for('rsvp'))
+    return redirect(url_for('login'))
 
 
 if __name__ == "__main__":
