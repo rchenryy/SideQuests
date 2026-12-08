@@ -346,7 +346,7 @@ main li:hover {
     margin: 2rem auto;
 }
 
-#comments h3 {
+#comments h2 {
     margin-bottom: 1rem;
 }
 
@@ -385,6 +385,17 @@ main li:hover {
 
 .response-form {
     margin-top: 1rem;
+}
+
+.response-form fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.response-form legend {
+    padding: 0;
 }
 
 

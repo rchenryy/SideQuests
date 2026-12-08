@@ -224,6 +224,9 @@
                     <form method="POST"
                           action="{{ url_for('rsvp_event', eid=event.eid) }}">
 
+                        <fieldset>
+                        <legend>RSVP</legend>
+
                         <div class="event-rsvp-options">
 
                             <div>
@@ -245,7 +248,7 @@
                             </div>
 
                         </div>
-
+                        </fieldset>
                         <button type="submit">RSVP to Event</button>
 
                     </form>
@@ -268,15 +271,16 @@
                     </a>
                 </div>
             {% endif %}
+            
+            <section class="event-comments-section">
+            {% include "comment.html" %}
+            </section>
 
         {% endif %}
 
-        <section class="event-comments-section">
-            {% include "comment.html" %}
-        </section>
+
 
     </main>
 
 </body>
 </html>
-```
