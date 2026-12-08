@@ -383,3 +383,50 @@ def delete_user(uid, conn):
         )
     conn.commit()
     return
+
+def find_rsvp_events(uid, conn):
+    """Finds events that user RSVPed add organizer's name"""
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """            
+            SELECT 
+                event.eid,
+                event.event_name, 
+                event.event_type,
+                event.city,
+                event.date,
+                event.meeting_point,
+                event.description,
+                event.price,
+                rsvp.status,
+                user.name
+            FROM event
+            INNER JOIN rsvp ON event.eid = rsvp.eid
+            INNER JOIN user ON event.uid = user.uid
+            WHERE rsvp.uid = %s
+            ORDER BY rsvp.status, event.date;
+            """, [uid])
+        events = curs.fetchall()
+        return events
+
+def insert_rsvp(value, uid, eid, conn):
+    """Inserts new RSVP"""
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute('''
+                INSERT INTO rsvp (uid, eid, status)
+                VALUES (%s, %s, %s)
+            ''', [uid, eid, value])
+        conn.commit()
+        return
+
+def update_rsvp(value, uid, eid, conn):
+    """Updates RSVP"""
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute('''
+            UPDATE rsvp
+            SET status = %s
+            WHERE uid = %s AND eid = %s
+        ''', [value, uid, eid])
+        conn.commit()
+        return
+

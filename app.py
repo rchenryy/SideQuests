@@ -37,6 +37,7 @@ def allowed_file(filename):
 def login():
     if request.method == "GET":
         if session.get('user'):
+            # log out user
             session.pop('user')
         return render_template("login.html")
 
@@ -61,17 +62,18 @@ def login():
 
 @app.route("/main")
 def main():
+    """Main page, queries events from current month"""
     user = session.get('user')
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             events = db.month_events(conn)
             return render_template("main.html", events=events)
-        return render_template("main.html")
     return redirect(url_for("login"))
 
 
 @app.route("/new-user", methods=["POST", "GET"])
 def new_user():
+    """Create new user"""
     if request.method == "GET":
         return render_template(
             "new_user.html",
@@ -142,6 +144,7 @@ def upload_file(eid, conn):
 
 @app.route("/new-event", methods=["POST", "GET"])
 def new_event():
+    """New event with file upload feature"""
     user = session.get('user')
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
@@ -161,16 +164,19 @@ def new_event():
 #helper function route to get the attached file from the database 
 @app.route("/pic/<int:eid>")
 def pic(eid):
+    """New event with file upload feature"""
     user = session.get('user')
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             event = db.find_event(eid, conn)
+            # check if event exists
             if event and event["attachment"]:
                 return send_from_directory(app.config["UPLOADS"], event["attachment"], max_age=0)
         return "No attachment found for this event.", 404
     return redirect(url_for("login"))
 
 def add_responses(comments, conn):
+    """Helper to add responses to corresponding events"""
     for comment in comments:
         responses = db.find_responses(comment['cid'], conn)
         comment['responses'] = responses
@@ -179,6 +185,7 @@ def add_responses(comments, conn):
 @app.route("/event/<eid>", methods=["POST", "GET"])
 def event(eid):
     user = session.get('user')
+    # check if logged in
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             event = db.find_event(eid, conn)
@@ -219,23 +226,32 @@ def event(eid):
 
 @app.route("/comment/<cid>", methods=["PUT", "DELETE"])
 def comment(cid):
+    """Update or delete comment via AJAX"""
     user = session.get('user')
+    # check if user is logged in
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             comment = db.find_comment(cid, conn)
+            # check if commenter is the user logged in
             if comment['uid'] == user['uid']:
+
+                # update a comment
                 if request.method == "PUT":
                     comment = request.form['comment']
                     db.update_comment(cid, comment, conn)
                     return jsonify({"success": True})
+
+                # delete a comment and its responses
                 elif request.method == "DELETE":
                     db.delete_comment(cid, conn)
                     return jsonify({"success": True})
+
             return redirect(url_for("event", eid=comment['eid']))
     return redirect(url_for("login"))
     
 @app.route("/comments", methods=["POST"])
 def comments():
+    """Add a comment via AJAX"""
     user = session.get('user')
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
@@ -246,15 +262,22 @@ def comments():
 
 @app.route("/response/<rid>", methods=["PUT", "DELETE"])
 def response(rid):
+    """Update or delete response via AJAX"""
     user = session.get('user')
+    # check if user is logged in
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             response = db.find_response(rid, conn)
+            # check if author of response is logged in user
             if response['uid'] == user['uid']:
+
+                # update response
                 if request.method == "PUT":
                     new_response = request.form['response']
                     db.update_response(rid, new_response, conn)
                     return jsonify({"success": True})
+               
+               # delete response
                 elif request.method == "DELETE":
                     db.delete_response(rid, conn)
                     return jsonify({"success": True})
@@ -263,14 +286,15 @@ def response(rid):
     
 @app.route("/responses", methods=["POST"])
 def responses():
+    """Add new response"""
     user = session.get('user')
+    # check if user is logged in
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             response = request.form
             rid = db.insert_response(user['uid'], response['eid'], response['cid'], response['response'], conn)
             return jsonify({"success": True, "rid": rid,}), 201
-    else:
-        return redirect(url_for("login"))
+    return redirect(url_for("login"))
 
 # user function
 
@@ -281,9 +305,7 @@ def user(uid):
 
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-            # parametrize, query from user table, maybe INNER JOIN RSVP table?
-            # in main.html url_for user pass cookie UID as arg "My Profile"
-            # look at shopping cart ex for cookie demonstration
+
             user = db.find_user(uid, conn)
 
             if request.method == 'POST':
@@ -352,6 +374,7 @@ def rsvp():
     user = session.get('user')
     if user:
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+<<<<<<< HEAD
 
             with conn.cursor(pymysql.cursors.DictCursor) as curs:
 
@@ -366,6 +389,10 @@ def rsvp():
                 curs.execute(sql, [session['user']['uid']])
                 events = curs.fetchall()
 
+=======
+                uid = user['uid']
+                events = db.find_rsvp_events(uid, conn)
+>>>>>>> 1eea764 (added comments, modularized rvsp endpts)
                 return render_template('rsvp.html', events=events)
     return redirect(url_for('login'))
 
@@ -402,6 +429,7 @@ def rsvp_event(eid):
 
                 options = {"yes", "no", "maybe"}
 
+<<<<<<< HEAD
                 if value not in options:
                     return redirect(url_for('event', eid=eid))
                 
@@ -423,6 +451,20 @@ def rsvp_event(eid):
                     conn.commit()
                     return redirect(url_for('rsvp'))
     return redirect(url_for('login'))
+=======
+            if value not in options:
+                return redirect(url_for('event', eid=eid))
+            
+            with conn.cursor() as curs:
+
+                if already_rsvped:
+                    db.update_rsvp(value, uid, eid, conn)
+
+                else:
+                    db.insert_rsvp(value, uid, eid, conn)
+
+                return redirect(url_for('rsvp'))
+>>>>>>> 1eea764 (added comments, modularized rvsp endpts)
 
 
 if __name__ == "__main__":
