@@ -1229,31 +1229,57 @@ body:has(.profile-edit-container) > a:hover {
    EVENT OWNER ACTIONS
 ================================ */
 
+/* ================================
+   EVENT OWNER ACTIONS
+================================ */
+
 .event-owner-actions {
     display: flex;
     gap: 0.85rem;
     margin-bottom: 1.5rem;
 }
 
-.event-owner-actions a {
+.event-owner-actions a,
+.event-owner-actions form {
     flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.event-owner-actions a,
+.event-owner-actions button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
     padding: 0.85rem 1rem;
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: var(--surface);
-    color: var(--muted-text);
     text-align: center;
     text-decoration: none;
+    font: inherit;
     font-weight: 600;
     transition: all 0.2s ease;
 }
 
-.event-owner-actions a:hover {
+/* Update Event */
+.event-owner-actions a {
+    background: var(--surface);
+    color: var(--muted-text);
+}
+
+/* Delete Event */
+.event-owner-actions button {
+    background: var(--surface);
+    color: var(--muted-text);
+    cursor: pointer;
+}
+
+.event-owner-actions a:hover,
+.event-owner-actions button:hover {
     background: var(--soft-blush);
     border-color: var(--dusty-rose);
     color: var(--accent);
 }
-
 
 /* ================================
    EDIT EVENT
