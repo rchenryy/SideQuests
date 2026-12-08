@@ -119,6 +119,7 @@ def login_user(email, conn):
 
 
 def find_user(uid, conn):
+    """Use uid to find user in user table, return a user dict with user information"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT uid, name, class, bio, dob, email
@@ -131,6 +132,7 @@ def find_user(uid, conn):
 
 
 def find_event(eid, conn):
+    """Use the eid to find event in event table, return an event dict with event information"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT eid, uid, name, event_name, event_type, city, date, meeting_point, description, attachment, price
@@ -143,6 +145,7 @@ def find_event(eid, conn):
         return event
 
 def find_comment(cid, conn):
+    """Use the cid to find comment in comment table, return a comment dict with comment information"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT cid, uid
@@ -155,6 +158,7 @@ def find_comment(cid, conn):
         return comment
 
 def find_response(rid, conn):
+    """Use the rid to find response in response table, return a response dict with response information"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT rid, uid
@@ -168,6 +172,7 @@ def find_response(rid, conn):
 
 
 def find_comments(eid, conn):
+    """Use the eid to find comments in comment table, return a list of comment dicts with comment information"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT uid, cid, name, comment
@@ -181,6 +186,7 @@ def find_comments(eid, conn):
 
 
 def find_responses(cid, conn):
+    """Use the cid to find multiple responses in response table, return a list of response dicts with response information"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT name, response, uid, rid
@@ -193,6 +199,7 @@ def find_responses(cid, conn):
         return responses
 
 def find_rsvps(uid, conn):
+    """Use the uid to find all the rsvps of a user from the database"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
             curs.execute(
                 """SELECT uid, eid, status
@@ -204,6 +211,7 @@ def find_rsvps(uid, conn):
             return rsvps
 
 def update_rsvp(uid, rsvp, conn):
+    """Use the uid and rsvp dict to update the rsvp table, return the updated rsvp"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """UPDATE rsvp 
@@ -223,6 +231,7 @@ def update_rsvp(uid, rsvp, conn):
     return rsvps
 
 def update_user(uid, user, conn):
+    """Use the uid to update the user details and table in the database"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """UPDATE user 
@@ -244,6 +253,7 @@ def update_user(uid, user, conn):
 
 
 def update_event(eid, event, conn):
+    """Use the eid to update the event details and table in the database"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         price = event.get("price", 0) or 0
         event_type = ",".join(event.getlist("event_type"))
@@ -272,6 +282,7 @@ def update_event(eid, event, conn):
     return
 
 def update_comment(cid, response, conn):
+    """Use the cid to update the comment details and table in the database"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """UPDATE comment 
@@ -283,6 +294,7 @@ def update_comment(cid, response, conn):
         return
     
 def update_response(rid, response, conn):
+    """Use the rid to update the response details and table in the database"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """UPDATE response 
@@ -294,6 +306,7 @@ def update_response(rid, response, conn):
         return
 
 def delete_comment(cid, conn):
+    """Use the cid to delete the comment from the comment table"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """DELETE FROM comment 
@@ -304,6 +317,7 @@ def delete_comment(cid, conn):
         return
     
 def delete_response(rid, conn):
+    """Use the rid to delete the response from the response table"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """DELETE FROM response 
@@ -314,6 +328,7 @@ def delete_response(rid, conn):
         return
     
 def search_events(pattern, conn):
+    """Search for events in the database by name, return a list of event that were searched"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT uid, name, eid, event_name, event_type, city, date, meeting_point, description, attachment, price
@@ -327,6 +342,7 @@ def search_events(pattern, conn):
 
 
 def month_events(conn):
+    """Search for events in the database that are happening this month"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """SELECT uid, name, eid, event_name, event_type, city, date, meeting_point, description, attachment, price
@@ -350,6 +366,7 @@ def insert_picfile(eid, filename, conn):
         conn.commit()
 
 def delete_event(eid, conn):
+    """Use the eid to delete the event from the event table"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """DELETE FROM event 
@@ -360,6 +377,7 @@ def delete_event(eid, conn):
     return
 
 def delete_user(uid, conn):
+    """Use the uid to delete the user from the user table"""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
             """DELETE FROM user 
