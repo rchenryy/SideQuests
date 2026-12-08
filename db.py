@@ -209,24 +209,23 @@ def find_rsvps(uid, conn):
             return rsvps
 
 def update_rsvp(uid, rsvp, conn):
-    """Use the uid and rsvp dict to update the rsvp information of a user in the rsvp table, return the updated rsvp"""
+    """Update a user's RSVP for a specific event and return the updated RSVP."""
     with conn.cursor(pymysql.cursors.DictCursor) as curs:
         curs.execute(
-            """UPDATE rsvp 
-                SET eid = %s,
-                    status = %s,
-                WHERE uid = %s;""",
-            [rsvp["eid"], rsvp["status"], uid]
+            """UPDATE rsvp
+               SET status = %s
+               WHERE uid = %s AND eid = %s;""",
+            [rsvp["status"], uid, rsvp["eid"]],
         )
         conn.commit()
+
         curs.execute(
             """SELECT uid, eid, status
-                FROM rsvp
-                WHERE uid = %s;""",
-            [uid]
+               FROM rsvp
+               WHERE uid = %s AND eid = %s;""",
+            [uid, rsvp["eid"]],
         )
-    rsvps = curs.fetchone()
-    return rsvps
+        return curs.fetchone()
 
 def update_user(uid, user, conn):
     """Use the uid to update the user details and table in the database, return the updated user dict"""

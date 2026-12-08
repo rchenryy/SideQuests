@@ -266,9 +266,13 @@
                         Update Event
                     </a>
 
-                    <a href="{{ url_for('event', eid=event.eid, delete='true') }}">
-                        Delete Event
-                    </a>
+                    <form method="POST" 
+                    action="{{ url_for('event', eid=event.eid) }}">
+                        <button 
+                            type="submit" name="action" value="delete">
+                            Delete Event
+                        </button>
+                    </form>
                 </div>
             {% endif %}
             

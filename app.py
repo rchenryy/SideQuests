@@ -185,11 +185,6 @@ def event(eid):
             
             if request.method == "GET":
                 if event:
-
-                    if request.args.get('delete') == 'true':
-                        if event['uid'] == user['uid']:
-                            db.delete_event(eid, conn)
-                            return redirect(url_for("main"))
         
                     comments = db.find_comments(eid, conn) or []
                     event["event_type"] = [
@@ -198,9 +193,16 @@ def event(eid):
                     ]
                     filename = event["attachment"]
                     comments = add_responses(comments, conn)
-                    return render_template("event.html", event=event, comments=comments, filename=filename)
+                    return render_template("event.html", event=event, 
+                                comments=comments, filename=filename)
                 
                 return redirect(url_for("main"))
+
+            # Post delete an event
+            if request.form.get('action') == 'delete':
+                if event['uid'] == user['uid']:
+                    db.delete_event(eid, conn)
+                    return redirect(url_for("main"))
 
             # Post update to event
             if event['uid'] == user['uid']:
@@ -271,6 +273,7 @@ def responses():
         return redirect(url_for("login"))
 
 # user function
+
 @app.route("/user/<uid>", methods=["POST", "GET"])
 def user(uid):
    
@@ -282,23 +285,28 @@ def user(uid):
             # in main.html url_for user pass cookie UID as arg "My Profile"
             # look at shopping cart ex for cookie demonstration
             user = db.find_user(uid, conn)
-            if request.method == 'GET':
+
+            if request.method == 'POST':
                 # Cannot edit user that user did not create
                 if int(uid) == session['user']['uid']:
-                    if request.args.get('delete') == 'true':
+
+                    # Delete profile
+                    if request.form.get('action') == 'delete':
                         db.delete_user(uid, conn)
+                        session.clear()
                         return redirect(url_for("login"))
+                    
+                    # Update profile
+                    session["user"] = db.update_user(uid, user, conn)
+                    return redirect(url_for("user", uid=user.uid))
 
                 return render_template("user.html", user=user)
-
-            elif request.method == 'POST':
-                if uid == session['user']['uid']:
-                    session["user"] = db.update_user(uid, user, conn)
-                    return redirect(url_for("user", uid=uid))
-
-            return redirect(url_for("user", uid=uid))
+            
+            elif request.method == 'GET':
+                return render_template("user.html", user=user)
                                 
     return redirect(url_for("login"))
+
 
     
 
