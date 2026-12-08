@@ -14,7 +14,7 @@
          data-user-id="{{session['user']['uid'] if session.get('user') else '' }}"
          data-user-name="{{ session['user']['name'] if session.get('user') else '' }}">
         {% for comment in comments %}
-        <article class="comment" data-cid="{{ comment.cid }}" data-user-id="{{ comment.uid }}">
+        <div class="comment" data-cid="{{ comment.cid }}" data-user-id="{{ comment.uid }}">
             <p class="comment-name">{{ comment.name }}</p>
             <p class="comment-text">{{ comment.comment }}</p>
             
@@ -44,7 +44,7 @@
                 </div>
                 {% endfor %}
             </div>
-        </article>
+        </div>
         {% endfor %}
     </div>
 </section>

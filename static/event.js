@@ -74,11 +74,11 @@ function createEditForm(type, value) {
 // ==========================================
 
 function createCommentElement(cid, text, userId) {
-    const article = document.createElement("article");
+    const div = document.createElement("div");
 
-    article.className = "comment";
-    article.dataset.cid = cid;
-    article.dataset.userId = userId;
+    div.className = "comment";
+    div.dataset.cid = cid;
+    div.dataset.userId = userId;
 
     const name = document.createElement("p");
     name.className = "comment-name";
@@ -92,7 +92,7 @@ function createCommentElement(cid, text, userId) {
     responses.className = "responses";
     responses.hidden = true;
 
-    article.append(
+    div.append(
         name,
         paragraph,
         createButton("Respond", "toggle-response-form"),
@@ -100,7 +100,7 @@ function createCommentElement(cid, text, userId) {
         responses
     );
 
-    return article;
+    return div;
 }
 
 

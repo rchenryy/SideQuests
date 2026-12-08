@@ -22,7 +22,7 @@
 
         {% if request.args.get('edit') %}
 
-            <section class="form-container form-wide event-edit-container">
+            <div class="form-container form-wide event-edit-container">
 
                 <div class="event-edit-intro">
                     <p><strong>Name</strong></p>
@@ -46,7 +46,7 @@
                         </div>
 
                         <div class="event-form-field">
-                            <label for="city">(Optional): Event Location (City):</label>
+                            <label for="city">(Optional) Event Location (City):</label>
                             <input type="text" maxlength="30" id="city"
                                    name="city" value="{{ event.city or '' }}">
                         </div>
@@ -65,7 +65,7 @@
                         </div>
 
                         <div class="event-form-field">
-                            <label for="price">(Optional): Event Price:</label>
+                            <label for="price">(Optional) Event Price:</label>
                             <input type="number" step="any" id="price"
                                    name="price" value="{{ event.price or '' }}">
                         </div>
@@ -162,7 +162,7 @@
                     <a href="{{ url_for('event', eid=event.eid) }}">Cancel</a>
                 </p>
 
-            </section>
+            </div>
 
         {% else %}
 
@@ -173,7 +173,7 @@
                 </div>
             {% endif %}
 
-            <section class="event-details-card">
+            <div class="event-details-card">
 
                 <div class="event-info-grid">
 
@@ -216,11 +216,11 @@
                     </div>
                 </div>
 
-            </section>
+            </div>
 
             {% if event.uid != session['user']['uid'] %}
 
-                <section class="event-rsvp-card">
+                <div class="event-rsvp-card">
                     <form method="POST"
                           action="{{ url_for('rsvp_event', eid=event.eid) }}">
 
@@ -252,7 +252,7 @@
                         <button type="submit">RSVP to Event</button>
 
                     </form>
-                </section>
+                </div>
 
             {% else %}
 
@@ -272,9 +272,9 @@
                 </div>
             {% endif %}
             
-            <section class="event-comments-section">
+            <div class="event-comments-section">
             {% include "comment.html" %}
-            </section>
+            </div>
 
         {% endif %}
 
