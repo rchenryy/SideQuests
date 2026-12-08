@@ -700,6 +700,33 @@ body:has(.profile-edit-container) > a:hover {
     transform: translateY(-2px);
 }
 
+/* Make Delete Profile match the other buttons */
+.profile-actions form {
+    width: 100%;
+    margin: 0;
+}
+
+.profile-actions button {
+    display: block;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #FBF5F2;
+    color: var(--muted-text);
+    text-align: center;
+    font-weight: 600;
+    font-size: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.profile-actions button:hover {
+    background: var(--soft-blush);
+    border-color: var(--dusty-rose);
+    color: var(--accent);
+}
+
 /* ==============================
    PROFILE EDIT PAGE
 ================================= */
