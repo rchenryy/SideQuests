@@ -107,7 +107,7 @@ def upload_file(eid, conn):
         #Check the extension of file
         if not allowed_file(filename):
             flash('Invalid file extension. Allowed extensions are: png, jpg, jpeg, gif.')
-            return render_template("new_event.html")
+            return  redirect(url_for('event', eid=eid, edit='true'))
 
         # Sanitize the filename
         ext = filename.split('.')[-1].lower()
@@ -120,7 +120,7 @@ def upload_file(eid, conn):
 
         if mime_type not in ALLOWED_MIME_TYPES:
             flash('Invalid file type. Allowed types are: image/png, image/jpeg, image/gif.')
-            return render_template("new_event.html")
+            return redirect(url_for('event', eid=eid, edit='true'))
 
         # Save the file in the directory
         pathname = os.path.join(app.config['UPLOADS'], sanitized_filename)
@@ -137,7 +137,7 @@ def upload_file(eid, conn):
     except Exception as e:
         print(f"Error uploading file: {e}")
         flash('An error occurred while uploading the file.')
-        return render_template("new_event.html")
+        return redirect(url_for('event', eid=eid, edit='true'))
 
 
 
