@@ -1,3 +1,4 @@
+-- Authors: Taniyah Hicks, Rachel Claire, Hadassah Mwazemba
 use squest_db;
 
 DROP TABLE IF EXISTS picfile;

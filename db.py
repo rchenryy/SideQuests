@@ -1,4 +1,4 @@
-#
+#Authors: Taniyah Hicks, Rachel Claire, Hadassah Mwazemba
 import pymysql
 from pwd_context import hash_password
 

@@ -1,3 +1,4 @@
+#Authors: Taniyah Hicks, Rachel Claire, Hadassah Mwazemba
 from flask import Flask, url_for, request, render_template, redirect, session, flash, send_from_directory, jsonify
 import db
 import pymysql

@@ -1,3 +1,4 @@
+#Authors: Taniyah Hicks, Rachel Claire, Hadassah Mwazemba
 from passlib.context import CryptContext
 
 pwd_context = CryptContext(
