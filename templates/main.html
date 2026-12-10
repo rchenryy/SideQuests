@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,15 +31,101 @@
 
                 <input type="hidden" name="type" id="search-type" value="events">
             </div>
+        <!-- Event Filters -->
+        <details class="event-filter-dropdown">
+
+            <summary class="filter-button">
+                Filters
+            </summary>
+
+            <form class="event-filters" method="GET"
+                  action="{{ url_for('search') }}">
+
+                <!-- Preserve search text -->
+                <input type="hidden" name="search"
+                       value="{{ search_text or '' }}">
+
+                <div class="filter-fields">
+
+                    <!-- City Filter -->
+                    <div class="filter-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city"
+                               placeholder="Enter a city..."
+                               value="{{ city or '' }}">
+                    </div>
+
+                    <!-- Price Filter -->
+                    <div class="filter-group">
+                        <label for="price">Maximum Price</label>
+
+                        <select id="price" name="price">
+                            <option value="">Any price</option>
+                            <option value="10" {% if price == '10' %}selected{% endif %}>Under $10</option>
+                            
+                            <option value="20" {% if price == '20' %}selected{% endif %}>Under $20</option>
+                            
+                            <option value="50" {% if price == '50' %}selected{% endif %}>Under $50</option>
+                            
+                             <option value="100"{% if price == '100' %}selected{% endif %}>Under $100</option>
+                        </select>
+                    </div>
+
+                    <!-- Event Type Filter -->
+                    <div class="filter-group">
+                        <label for="event_type">Event Type</label>
+
+                        <select id="event_type" name="event_type">
+
+                            <option value="">All event types</option>
+
+                            {% for category in ['Food', 'Academic', 'Nightlife', 'Music', 'Cultural', 'Sport', 'Nature', 'Other'] %}
+
+                                <option value="{{ category }}"
+                                    {% if selected_type == category %}selected{% endif %}>
+                                    {{ category }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit">Apply Filters</button>
+
+                    <a href="{{ url_for('main') }}">
+                        Clear Filters
+                    </a>
+                </div>
+
+            </form>
+
+        </details>
+
+        <!-- Search Bar -->
+        <form class="main-search" method="GET"
+              action="{{ url_for('search') }}">
+
+            <label for="search">Search events</label>
+
+            <input id="search" type="text" name="search"
+                   placeholder="Enter event name..."
+                   value="{{ search_text or '' }}">
 
             <button type="submit">Search</button>
+
         </form>
 
         {% if session.get('user') %}
+
             <a class="main-nav-link"
                href="{{ url_for('rsvp', uid=session['user']['uid']) }}">
                 My RSVPs
             </a>
+
         {% endif %}
 
         <a class="main-nav-button"
@@ -49,28 +136,8 @@
     </header>
 
     <main class="main-page">
-        {% if users %}
-        <h1>Users</h1>
 
-         <div class="main-event-grid">
-
-                {% for user in users %}
-
-                    <a class="main-event-card"
-                       href="{{ url_for('user', uid=user.uid) }}">
-
-                        <div class="main-event-content">
-                            <h2>{{ user.name }}</h2>
-                        </div>
-
-                    </a>
-
-                {% endfor %}
-
-         </div>
-        
-         {% endif %}
-
+        <h1>Upcoming Events</h1>
 
         {% if events %}
         <h1>
@@ -84,10 +151,12 @@
                        href="{{ url_for('event', eid=event.eid) }}">
 
                         {% if event.attachment %}
+
                             <div class="main-event-image">
                                 <img src="{{ url_for('pic', eid=event.eid) }}"
                                      alt="{{ event.event_name }}">
                             </div>
+
                         {% endif %}
 
                         <div class="main-event-content">
@@ -106,8 +175,6 @@
 
         {% endif %}
         
-    
-
     </main>
 <script src="{{ url_for('static', filename='search.js') }}"></script>
 </body>

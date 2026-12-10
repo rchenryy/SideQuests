@@ -1660,6 +1660,49 @@ body > header.main-header > a {
     text-decoration: none;
     font-weight: 600;
 }
+/* Filter button in navigation */
+
+.event-filter-dropdown {
+    position: relative;
+}
+
+.filter-button {
+    display: inline-block;
+    background-color: #88445d;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    list-style: none;
+}
+
+.filter-button::-webkit-details-marker {
+    display: none;
+}
+
+.filter-button::after {
+    content: " +";
+}
+
+.event-filter-dropdown[open] .filter-button::after {
+    content: " −";
+}
+
+/* Dropdown panel */
+
+.event-filters {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 1000;
+    width: 320px;
+    background-color: #fff8f7;
+    border: 1px solid #ead8d8;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
 
 /* Add Event and My Profile */
 
@@ -1926,3 +1969,4 @@ body > main.main-page h1 {
         gap: 1rem;
     }
 }
+
