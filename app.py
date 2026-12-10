@@ -339,6 +339,7 @@ def search():
     user = session.get('user')
     if user:
         search_text = request.args.get("search", "").strip()
+        search_type = request.args.get('type', 'events')
 
         # If there is no search query, redirect back to the main page
         if not search_text:
@@ -346,11 +347,27 @@ def search():
 
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
             pattern = f"%{search_text}%"
-            events = db.search_events(pattern, conn)
 
-            print(
-                f"Found {len(events)} events matching the search pattern '{search_text}'."
-            )
+            events = db.month_events(conn)
+            
+            if search_type == 'users':
+                users = db.search_users(pattern, conn)
+
+                # No user found redirect to main with month events
+                if len(users) == 0:
+                    flash('No users found.')
+                    return render_template("main.html", events=events)
+
+                # Redirect to single user page
+                if len(users) == 1:
+                    uid = users[0]["uid"]
+                    return redirect(url_for("user", uid=uid))
+
+                # Display users
+                return render_template("main.html", events=events, users = users)
+            
+
+            events = db.search_events(pattern, conn)
 
             # If no events found, flash a message and redirect back
             if len(events) == 0:

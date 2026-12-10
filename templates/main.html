@@ -17,10 +17,20 @@
         </a>
 
         <form class="main-search" method="GET" action="{{ url_for('search') }}">
-            <label for="search">Search events</label>
+            <label for="search">Search</label>
+
             <input id="search" type="text" name="search"
-                   placeholder="Enter event name..."
-                   required>
+                placeholder="Enter event name..."
+                required>
+
+            <div class="search-toggle">
+                <button type="button" id="search-toggle">
+                    Events
+                </button>
+
+                <input type="hidden" name="type" id="search-type" value="events">
+            </div>
+
             <button type="submit">Search</button>
         </form>
 
@@ -39,12 +49,35 @@
     </header>
 
     <main class="main-page">
-        <h1>Upcoming Events</h1>
+        {% if users %}
+        <h1>Users</h1>
+
+         <div class="main-event-grid">
+
+                {% for user in users %}
+
+                    <a class="main-event-card"
+                       href="{{ url_for('user', uid=user.uid) }}">
+
+                        <div class="main-event-content">
+                            <h2>{{ user.name }}</h2>
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+         </div>
+        
+         {% endif %}
+
 
         {% if events %}
+        <h1>
+            <a href="{{ url_for('main') }}">Upcoming Events</a>
+        </h1>
 
             <div class="main-event-grid">
-
                 {% for event in events %}
 
                     <a class="main-event-card"
@@ -72,8 +105,10 @@
             <p class="empty">No events found.</p>
 
         {% endif %}
+        
+    
 
     </main>
-
+<script src="{{ url_for('static', filename='search.js') }}"></script>
 </body>
 </html>

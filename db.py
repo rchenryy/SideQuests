@@ -337,6 +337,17 @@ def search_events(pattern, conn):
         events = curs.fetchall()
         return events
 
+def search_users(pattern, conn):
+    """Search for user in the database by name, return a list of users that were found"""
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """SELECT uid, name
+                FROM user
+                WHERE name LIKE %s;""",
+            [pattern],
+        )
+        users = curs.fetchall()
+        return users
 
 def month_events(conn):
     """Search for events in the database that are happening the current month, return a list of events that were found"""
