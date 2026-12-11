@@ -378,7 +378,7 @@ def search():
                 return render_template("main.html", events=events)
 
             # Redirect to event page if there is only one match
-            if len(events) == 1 and search_text and not city and not price and not event_type:
+            if len(events) == 1:
                 eid = events[0]["eid"]
                 return redirect(url_for("event", eid=eid))
 
