@@ -33,6 +33,8 @@
 
                 <input type="hidden" name="type" id="search-type" value="events">
             </div>
+
+            <button type="submit">Search</button>
         </form>
 
         <!-- Event Filters: separate from search form -->
@@ -43,10 +45,7 @@
             </summary>
 
             <form class="event-filters" method="GET"
-                action="{{ url_for('search') }}">
-
-                <input type="hidden" name="search"
-                    value="{{ search_text or '' }}">
+                action="{{ url_for('filter') }}">
 
                 <div class="filter-fields">
 
@@ -112,6 +111,28 @@
 
 
     <main class="main-page">
+        {% if users %}
+        
+        <h1>Users</h1>
+
+         <div class="main-event-grid">
+
+                {% for user in users %}
+
+                    <a class="main-event-card"
+                       href="{{ url_for('user', uid=user.uid) }}">
+
+                        <div class="main-event-content">
+                            <h2>{{ user.name }}</h2>
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+         </div>
+        
+        {% endif %}
 
         {% if events %}
         <h1>

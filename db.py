@@ -441,7 +441,7 @@ def update_rsvp(value, uid, eid, conn):
         conn.commit()
         return
 
-def filter_events(search_text, city, price, event_type, conn):
+def filter_events(city, price, event_type, conn):
     """
     Find events matching the search text and selected filters
     """
@@ -453,11 +453,6 @@ def filter_events(search_text, city, price, event_type, conn):
     WHERE 1=1
 """
     params = []
-
-    # Filter by event name
-    if search_text:
-        query += " AND event_name LIKE %s"
-        params.append(f"%{search_text}%")
 
     # Filter by city
     if city:
