@@ -323,8 +323,9 @@ def user(uid):
                         return redirect(url_for("login"))
                     
                     # Update profile
+                    user = request.form
                     session["user"] = db.update_user(uid, user, conn)
-                    return redirect(url_for("user", uid=user.uid))
+                    return redirect(url_for("user", uid=uid))
 
                 return render_template("user.html", user=user)
             
