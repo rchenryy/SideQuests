@@ -337,6 +337,17 @@ def search_events(pattern, conn):
         events = curs.fetchall()
         return events
 
+def search_users(pattern, conn):
+    """Search for user in the database by name, return a list of users that were found"""
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(
+            """SELECT uid, name
+                FROM user
+                WHERE name LIKE %s;""",
+            [pattern],
+        )
+        users = curs.fetchall()
+        return users
 
 def month_events(conn):
     """Search for events in the database that are happening the current month, return a list of events that were found"""
@@ -430,3 +441,38 @@ def update_rsvp(value, uid, eid, conn):
         conn.commit()
         return
 
+def filter_events(city, price, event_type, conn):
+    """
+    Find events matching the search text and selected filters
+    """
+    query = """
+    SELECT uid, name, eid, event_name, event_type, city, date, 
+    meeting_point, description, attachment, price
+    FROM event
+    INNER JOIN user USING (uid)
+    WHERE 1=1
+"""
+    params = []
+
+    # Filter by city
+    if city:
+        query += " AND city LIKE %s"
+        params.append(f"%{city}%")
+
+    # Filter by price
+    if price:
+        query += " AND price <= %s"
+        params.append(float(price))
+
+    # Filter by event type
+    if event_type:
+        query += " AND FIND_IN_SET(%s, event_type)"
+        params.append(event_type)
+
+    query += " ORDER BY date"
+
+    print("SQL Query:", query)
+    print("SQL Parameters:", params)
+    with conn.cursor(pymysql.cursors.DictCursor) as curs:
+        curs.execute(query, params)
+        return curs.fetchall()

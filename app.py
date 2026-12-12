@@ -301,6 +301,9 @@ def responses():
 
 @app.route("/user/<uid>", methods=["POST", "GET"])
 def user(uid):
+    """
+    Retrieves the user and opens the user page.
+    """
    
     user = session.get('user')
 
@@ -331,40 +334,92 @@ def user(uid):
     return redirect(url_for("login"))
 
 
-    
-
-
 # search function
+
 @app.route("/search")
 def search():
+    """
+    Allows users to search for an event or person. 
+    """
     user = session.get('user')
+
     if user:
         search_text = request.args.get("search", "").strip()
-
-        # If there is no search query, redirect back to the main page
-        if not search_text:
-            return redirect(url_for("main"))
+        search_type = request.args.get('type', 'events')
 
         with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
-            pattern = f"%{search_text}%"
+            pattern = f"%{search_text}%" if search_text else ""
+
+            # Get the month's events
+            month_events = db.month_events(conn)
+
+            # Search for users
+            if search_type == 'users':
+
+                users = db.search_users(pattern, conn)
+
+                # No user found
+                if len(users) == 0:
+                    flash('No users found.')
+                    return render_template("main.html", events=month_events)
+
+                # Redirect to single user page
+                if len(users) == 1:
+                    uid = users[0]["uid"]
+                    return redirect(url_for("user", uid=uid))
+
+                # Display users
+                return render_template("main.html", events=month_events, users=users)
+
             events = db.search_events(pattern, conn)
 
-            print(
-                f"Found {len(events)} events matching the search pattern '{search_text}'."
-            )
-
-            # If no events found, flash a message and redirect back
+            # No events found
             if len(events) == 0:
+                flash('No events found.')
                 return render_template("main.html", events=events)
 
-            # Redirect to the event page if there is only one match
+            # Redirect to event page if there is only one match
             if len(events) == 1:
                 eid = events[0]["eid"]
                 return redirect(url_for("event", eid=eid))
 
-            # Multiple matches found: render the main page passing the filtered events
             return render_template("main.html", events=events)
+
+
+
     return redirect(url_for("login"))
+
+
+@app.route("/filter")
+def filter():
+    """Users can filter events by price, event type, or city."""
+    user = session.get('user')
+
+    if user:
+
+        city = request.args.get("city", "").strip()
+        price = request.args.get("price", "")
+        event_type = request.args.get("event_type", "")
+
+        with pymysql.connect(read_default_file="~/.my.cnf", database="squest_db") as conn:
+
+
+            # Search and filter events
+            events = db.filter_events(city, price, event_type, conn)
+
+            # Display matching events
+            return render_template(
+                "main.html",
+                events=events,
+                city=city,
+                price=price,
+                selected_type=event_type
+            )
+    return redirect(url_for("login"))
+
+
+
+
 
 @app.route("/rsvp", methods = ["POST", "GET"])
 def rsvp():
